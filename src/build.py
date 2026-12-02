@@ -37,11 +37,17 @@ CODE = [
     [],
     [("k", "export default "), ("p", "oscar"), ("x", ";")],
 ]
-SKILLS = [("Frontend", 85), ("Backend", 75), ("Bases de datos", 75), ("Mobile", 75),
-          ("IA / Agentes", 70), ("DevOps / Deploy", 70), ("IoT", 55)]
+# (nombre, nivel 0-100, respaldo)
+SKILLS = [("Frontend", 85, "React · Tailwind · Vite"), ("Backend", 75, "Express · JWT · Zod"),
+          ("Bases de datos", 75, "Postgres · MySQL · Firestore"), ("Mobile", 75, "Flutter · app en producción"),
+          ("IA / Agentes", 70, "Gemini · MCP · voz"), ("DevOps / Deploy", 70, "VPS · Workers · CI"),
+          ("IoT", 55, "ESP32 · sensores")]
+LANGS = [("TypeScript", 85, "lenguaje principal"), ("JavaScript", 85, "9 repos"),
+         ("HTML / CSS", 85, "17 repos"), ("Dart", 75, "5 apps Flutter"),
+         ("SQL", 70, "Postgres · MySQL · D1"), ("Python", 60, "voz · Flask")]
 # % real del código en los 26 repos (sin código generado por Flutter ni este repo)
-LANGS = [("TypeScript", 31.8), ("JavaScript", 20.1), ("Dart", 16.7), ("HTML", 15.3),
-         ("Python", 5.8), ("CSS", 5.3), ("SQL", 4.8)]
+USAGE = [("TypeScript", 31.8, "#3178c6"), ("JavaScript", 20.1, "#f1e05a"), ("Dart", 16.7, "#00b4ab"),
+         ("HTML", 15.3, "#e34c26"), ("Python", 5.8, "#4b8bbe"), ("CSS", 5.3, "#a27ce6"), ("SQL", 4.8, "#e38c00")]
 TOOLS = ["GIT", "GITHUB", "VS CODE", "VERCEL", "RENDER", "SUPABASE"]
 PROJECTS = [
     ("Oil-Industry-Control-System", "Sistema de monitoreo y control industrial", "TypeScript", "#3178c6"),
@@ -213,21 +219,44 @@ def section(name, num, text):
 # ───────────────────────── BARRAS ─────────────────────────
 def bars():
     W = 1000
-    H = 80 + max(len(SKILLS), len(LANGS)) * 40
+    rows = max(len(SKILLS), len(LANGS))
+    uy = 84 + rows * 40 + 18          # inicio del bloque de uso real
+    H = uy + 92
+    tw = 420
     b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>']
     for col, (head, data, note) in enumerate([("habilidades", SKILLS, "// nivel"),
-                                              ("lenguajes", LANGS, "// % del código")]):
+                                              ("lenguajes", LANGS, "// dominio")]):
         x0 = 36 + col * 490
         b.append(f'<text class="m" x="{x0}" y="44" font-size="13" fill="{DIM}">'
                  f'<tspan fill="{PINK}">const</tspan> {head} <tspan fill="{FAINT}">= {note}</tspan></text>')
-        for i, (lab, v) in enumerate(data):
+        for i, (lab, v, why) in enumerate(data):
             y = 84 + i * 40
-            tw = 420
             d = 0.2 + (col * len(SKILLS) + i) * 0.08
-            b.append(f'<text x="{x0}" y="{y}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>'
-                     f'<text class="m" x="{x0+tw}" y="{y}" text-anchor="end" font-size="12.5" fill="{DIM}">{v}%</text>'
+            lw = len(lab) * 8.4 + 12
+            b.append(f'<text x="{x0}" y="{y}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}'
+                     f'<tspan class="m" x="{x0+lw:.0f}" font-size="11" font-weight="400" fill="{FAINT}">{esc(why)}</tspan></text>'
+                     f'<text class="m" x="{x0+tw}" y="{y}" text-anchor="end" font-size="12.5" fill="{DIM}">{v}</text>'
                      f'<rect x="{x0}" y="{y+9}" width="{tw}" height="7" rx="3.5" fill="#1c2232"/>'
                      f'<rect class="bar" style="animation-delay:{d:.2f}s" x="{x0}" y="{y+9}" width="{tw*v/100:.0f}" height="7" rx="3.5" fill="url(#g)"/>')
+    # uso real: una sola barra repartida
+    x0, full = 36, W - 72
+    b.append(f'<line x1="{x0}" y1="{uy-14}" x2="{W-36}" y2="{uy-14}" stroke="{LINE}"/>')
+    b.append(f'<text class="m" x="{x0}" y="{uy+10}" font-size="13" fill="{DIM}">'
+             f'<tspan fill="{PINK}">const</tspan> uso <tspan fill="{FAINT}">= // reparto real del código en 26 repos</tspan></text>')
+    tot = sum(p for _, p, _ in USAGE)
+    b.append(f'<clipPath id="uc"><rect x="{x0}" y="{uy+24}" width="{full}" height="10" rx="5"/></clipPath><g clip-path="url(#uc)">')
+    x = x0
+    for _, p, c in USAGE:
+        w = full * p / tot
+        b.append(f'<rect x="{x:.1f}" y="{uy+24}" width="{w+0.5:.1f}" height="10" fill="{c}"/>')
+        x += w
+    b.append('</g>')
+    x = x0
+    for lab, p, c in USAGE:
+        t = f"{lab} {p}%"
+        b.append(f'<circle cx="{x+5}" cy="{uy+56}" r="5" fill="{c}"/>'
+                 f'<text class="m" x="{x+15}" y="{uy+60}" font-size="12" fill="{DIM}"><tspan fill="{TXT}">{lab}</tspan> {p}%</text>')
+        x += len(t) * 7.4 + 34
     style = (" .bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);"
              "animation:grow 1.2s cubic-bezier(.2,.8,.2,1) forwards}"
              " @keyframes grow{to{transform:scaleX(1)}}")
