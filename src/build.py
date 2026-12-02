@@ -21,10 +21,10 @@ CODE = [
     [("x", "  "), ("p", "nombre"), ("x", ": "), ("s", '"Oscar Fabián Angucho Vega"'), ("x", ",")],
     [("x", "  "), ("p", "rol"), ("x", ": "), ("s", '"Full-Stack Developer Jr."'), ("x", ",")],
     [("x", "  "), ("p", "ubicación"), ("x", ": "), ("s", '"Colombia"'), ("x", ",")],
-    [("x", "  "), ("p", "enfoque"), ("x", ": ["), ("s", '"Web apps"'), ("x", ", "), ("s", '"Agentes de IA"'), ("x", ", "), ("s", '"Apps móviles"'), ("x", "],")],
+    [("x", "  "), ("p", "enfoque"), ("x", ": ["), ("s", '"Web apps"'), ("x", ", "), ("s", '"Agentes de IA"'), ("x", ", "), ("s", '"Apps móviles"'), ("x", ", "), ("s", '"IoT"'), ("x", "],")],
     [("x", "  "), ("p", "stack"), ("x", ": {")],
     [("x", "    "), ("p", "frontend"), ("x", ": ["), ("s", '"TypeScript"'), ("x", ", "), ("s", '"React"'), ("x", ", "), ("s", '"HTML/CSS"'), ("x", "],")],
-    [("x", "    "), ("p", "backend"), ("x", ": ["), ("s", '"Node.js"'), ("x", ", "), ("s", '"Express"'), ("x", ", "), ("s", '"PostgreSQL"'), ("x", "],")],
+    [("x", "    "), ("p", "backend"), ("x", ": ["), ("s", '"Node.js"'), ("x", ", "), ("s", '"Express"'), ("x", ", "), ("s", '"Python"'), ("x", ", "), ("s", '"PostgreSQL"'), ("x", "],")],
     [("x", "    "), ("p", "mobile"), ("x", ": ["), ("s", '"Flutter"'), ("x", ", "), ("s", '"Dart"'), ("x", "],")],
     [("x", "  },")],
     [("x", "  "), ("p", "deploy"), ("x", ": [")],
@@ -37,10 +37,11 @@ CODE = [
     [],
     [("k", "export default "), ("p", "oscar"), ("x", ";")],
 ]
-SKILLS = [("Frontend", 80), ("Backend", 65), ("Bases de datos", 60),
-          ("Mobile", 55), ("IA / Agentes", 65), ("UI / UX", 70)]
-LANGS = [("HTML / CSS", 85), ("TypeScript", 75), ("JavaScript", 75),
-         ("Dart", 60), ("SQL", 60), ("C++", 35)]
+SKILLS = [("Frontend", 85), ("Backend", 75), ("Bases de datos", 75), ("Mobile", 75),
+          ("IA / Agentes", 70), ("DevOps / Deploy", 70), ("IoT", 55)]
+# % real del código en los 26 repos (sin código generado por Flutter ni este repo)
+LANGS = [("TypeScript", 31.8), ("JavaScript", 20.1), ("Dart", 16.7), ("HTML", 15.3),
+         ("Python", 5.8), ("CSS", 5.3), ("SQL", 4.8)]
 TOOLS = ["GIT", "GITHUB", "VS CODE", "VERCEL", "RENDER", "SUPABASE"]
 PROJECTS = [
     ("Oil-Industry-Control-System", "Sistema de monitoreo y control industrial", "TypeScript", "#3178c6"),
@@ -214,10 +215,11 @@ def bars():
     W = 1000
     H = 80 + max(len(SKILLS), len(LANGS)) * 40
     b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>']
-    for col, (head, data) in enumerate([("habilidades", SKILLS), ("lenguajes", LANGS)]):
+    for col, (head, data, note) in enumerate([("habilidades", SKILLS, "// nivel"),
+                                              ("lenguajes", LANGS, "// % del código")]):
         x0 = 36 + col * 490
         b.append(f'<text class="m" x="{x0}" y="44" font-size="13" fill="{DIM}">'
-                 f'<tspan fill="{PINK}">const</tspan> {head} <tspan fill="{FAINT}">=</tspan></text>')
+                 f'<tspan fill="{PINK}">const</tspan> {head} <tspan fill="{FAINT}">= {note}</tspan></text>')
         for i, (lab, v) in enumerate(data):
             y = 84 + i * 40
             tw = 420
