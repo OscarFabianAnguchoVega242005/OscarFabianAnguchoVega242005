@@ -1,283 +1,296 @@
-"""Genera los SVG y el README del perfil de GitHub.
-Uso:  python build.py            (desde github-profile/src)
+"""Genera los SVG y el README del perfil de GitHub (diseño "editor de código").
+Uso:  python build.py   (desde github-profile/src)
 Edita la sección DATOS y vuelve a ejecutar.
 """
-import math
-import random
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent
 USER = "OscarFabianAnguchoVega242005"
 
 # ───────────────────────── DATOS ─────────────────────────
-INFO = [
-    ("Subject", "Oscar Fabián Angucho Vega"),
-    ("Role", "Full-Stack Developer Jr."),
-    ("Origin", "Colombia"),
-    ("Status", "Building • Learning"),
-    ("Focus", "Web apps · Agentes de IA"),
-    ("Core.Stack", "TypeScript · React · Node.js"),
-    ("Mobile", "Flutter / Dart"),
-    ("Data", "PostgreSQL · Supabase"),
-    ("Deploy", "Vercel · Render"),
-    ("Venture", "DevPro Solutions"),
-    ("Languages", "Español (nativo)"),
+NAME_SHORT = "Oscar Angucho"
+TAGLINE = "full-stack developer jr. · colombia"
+
+# Código que aparece en el editor. Cada línea es una lista de (tipo, texto).
+# tipos: k=keyword, s=string, p=propiedad, n=número/bool, c=comentario, t=tipo, x=texto normal
+CODE = [
+    [("c", "// perfil.ts")],
+    [("k", "import "), ("x", "{ Café, Código } "), ("k", "from "), ("s", '"@colombia/dev"'), ("x", ";")],
+    [],
+    [("k", "const "), ("p", "oscar"), ("x", ": "), ("t", "Developer"), ("x", " = {")],
+    [("x", "  "), ("p", "nombre"), ("x", ": "), ("s", '"Oscar Fabián Angucho Vega"'), ("x", ",")],
+    [("x", "  "), ("p", "rol"), ("x", ": "), ("s", '"Full-Stack Developer Jr."'), ("x", ",")],
+    [("x", "  "), ("p", "ubicación"), ("x", ": "), ("s", '"Colombia"'), ("x", ",")],
+    [("x", "  "), ("p", "enfoque"), ("x", ": ["), ("s", '"Web apps"'), ("x", ", "), ("s", '"Agentes de IA"'), ("x", ", "), ("s", '"Apps móviles"'), ("x", "],")],
+    [("x", "  "), ("p", "stack"), ("x", ": {")],
+    [("x", "    "), ("p", "frontend"), ("x", ": ["), ("s", '"TypeScript"'), ("x", ", "), ("s", '"React"'), ("x", ", "), ("s", '"HTML/CSS"'), ("x", "],")],
+    [("x", "    "), ("p", "backend"), ("x", ": ["), ("s", '"Node.js"'), ("x", ", "), ("s", '"Express"'), ("x", ", "), ("s", '"PostgreSQL"'), ("x", "],")],
+    [("x", "    "), ("p", "mobile"), ("x", ": ["), ("s", '"Flutter"'), ("x", ", "), ("s", '"Dart"'), ("x", "],")],
+    [("x", "  },")],
+    [("x", "  "), ("p", "deploy"), ("x", ": ["), ("s", '"Vercel"'), ("x", ", "), ("s", '"Render"'), ("x", ", "), ("s", '"Supabase"'), ("x", "],")],
+    [("x", "  "), ("p", "emprendimiento"), ("x", ": "), ("s", '"DevPro Solutions"'), ("x", ",")],
+    [("x", "  "), ("p", "aprendiendo"), ("x", ": "), ("n", "true"), ("x", ",")],
+    [("x", "};")],
+    [],
+    [("k", "export default "), ("p", "oscar"), ("x", ";")],
 ]
 SKILLS = [("Frontend", 80), ("Backend", 65), ("Bases de datos", 60),
-          ("Mobile", 55), ("IA / Agentes", 65), ("UI/UX", 70)]
-LANGS = [("TypeScript", 75), ("JavaScript", 75), ("Dart", 60),
-         ("SQL", 60), ("HTML/CSS", 85)]
-TOOLS = [("GIT", "#f05033"), ("GITHUB", "#e6edf3"), ("VS CODE", "#3ea7f0"),
-         ("VERCEL", "#e6edf3"), ("RENDER", "#8a7dff")]
+          ("Mobile", 55), ("IA / Agentes", 65), ("UI / UX", 70)]
+LANGS = [("HTML / CSS", 85), ("TypeScript", 75), ("JavaScript", 75),
+         ("Dart", 60), ("SQL", 60), ("C++", 35)]
+TOOLS = ["GIT", "GITHUB", "VS CODE", "VERCEL", "RENDER", "SUPABASE"]
 PROJECTS = [
     ("Oil-Industry-Control-System", "Sistema de monitoreo y control industrial", "TypeScript", "#3178c6"),
     ("Agente-AI-Frontend", "Interfaz web para un agente de IA", "TypeScript", "#3178c6"),
     ("Nexo-AI-apks", "Descargas de la app Nexo AI para Android", "HTML", "#e34c26"),
     ("Aura-Music-Player", "Reproductor de música local", "HTML", "#e34c26"),
 ]
-CONNECT = [("GITHUB", f"https://github.com/{USER}", "#e6edf3"),
-           ("DEVPRO SOLUTIONS", f"https://github.com/{USER}/DevPro-Solutions", "#9b87ff")]
+CONNECT = [("GitHub", f"https://github.com/{USER}"),
+           ("DevPro Solutions", f"https://github.com/{USER}/DevPro-Solutions")]
 
 # ───────────────────────── ESTILO ─────────────────────────
-BG, PANEL, LINE, DIM = "#0d1117", "#0f1626", "#243049", "#8b96ab"
-TXT, ACC, CYAN, GREEN, RED = "#e6edf3", "#9b87ff", "#58d5e8", "#3fb950", "#ff5f6d"
-FONT = "font-family:'Segoe UI',Inter,-apple-system,Helvetica,Arial,sans-serif"
-MONO = "font-family:'JetBrains Mono',Consolas,'SFMono-Regular',monospace"
+BG, PANEL, PANEL2, LINE = "#0b0e14", "#11151f", "#0e121a", "#222938"
+TXT, DIM, FAINT = "#e6e9ef", "#7f8aa3", "#4a5368"
+AMBER, PINK, BLUE, GREEN, CYAN = "#ffb86c", "#ff7ab2", "#7aa2ff", "#a5e075", "#7dcfff"
+TOK = {"k": PINK, "s": GREEN, "p": CYAN, "n": AMBER, "c": FAINT, "t": BLUE, "x": "#c8cfdc"}
+SANS = "font-family:'Segoe UI',Inter,-apple-system,Helvetica,Arial,sans-serif"
+MONO = "font-family:'JetBrains Mono','Cascadia Code',Consolas,'SFMono-Regular',monospace"
+GRAD = (f'<linearGradient id="g" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0" stop-color="{AMBER}"/><stop offset=".5" stop-color="{PINK}"/>'
+        f'<stop offset="1" stop-color="{BLUE}"/></linearGradient>')
 
 
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def svg(w, h, body, style=""):
+def svg(w, h, body, style="", defs=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-            f'<style>text{{{FONT}}} .m{{{MONO}}}{style}</style>{body}</svg>\n')
+            f'<defs>{GRAD}{defs}</defs>'
+            f'<style>text{{{SANS}}} .m{{{MONO}}}{style}</style>{body}</svg>\n')
 
 
 def write(name, content):
     (OUT / name).write_text(content, encoding="utf-8")
-    print(f"{name:28s} {len(content.encode()) / 1024:7.1f} KB")
+    print(f"{name:22s} {len(content.encode()) / 1024:6.1f} KB")
 
 
-# ───────────────────────── RETRATO PUNTEADO ─────────────────────────
-def dots(pw, ph):
-    src = Image.open(Path(__file__).parent / "avatar.png").convert("L").resize((460, 460))
-    mask = Image.new("L", src.size, 0)
-    md = ImageDraw.Draw(mask)
-    md.ellipse((140, 25, 235, 150), fill=255)
-    md.polygon([(170, 135), (215, 135), (290, 140), (325, 175), (345, 240), (360, 300),
-                (400, 340), (430, 400), (180, 400), (150, 330), (130, 280), (125, 200), (140, 155)], fill=255)
-    md.polygon([(212, 90), (262, 90), (262, 190), (212, 190)], fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(4))
-    im = ImageEnhance.Contrast(src).enhance(1.4)
-    box = (100, 10, 420, 400)
-    im, mask = im.crop(box), mask.crop(box)
-    step = 2.4
-    gw, gh = int(pw / step), int(ph / step)
-    im, mask = im.resize((gw, gh), Image.LANCZOS), mask.resize((gw, gh), Image.LANCZOS)
-    px, mk = im.load(), mask.load()
-    rnd = random.Random(7)
-    pts = []
-    for y in range(gh):
-        for x in range(gw):
-            m = mk[x, y] / 255
-            if m < 0.05:
-                continue
-            v = px[x, y] / 255
-            if rnd.random() < (0.12 + 0.88 * v ** 0.85) * m * 0.9:
-                pts.append((round(x * step + rnd.uniform(-.5, .5), 1), round(y * step + rnd.uniform(-.5, .5), 1)))
-    return pts
+# ───────────────────────── HERO ─────────────────────────
+def hero():
+    W, H = 1000, 230
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="16" fill="{BG}" stroke="{LINE}"/>',
+         f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="16" fill="url(#dots)"/>',
+         f'<rect x="24" y="0" width="{W-48}" height="3" rx="1.5" fill="url(#g)"/>']
+    cx, cy = 840, 115
+    for r, d, c in [(78, 18, AMBER), (54, 12, PINK), (30, 8, BLUE)]:
+        b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{LINE}" stroke-dasharray="2 5"/>')
+        b.append(f'<g class="spin" style="animation-duration:{d}s;transform-origin:{cx}px {cy}px">'
+                 f'<circle cx="{cx+r}" cy="{cy}" r="5" fill="{c}"/></g>')
+    b.append(f'<text class="m" x="{cx}" y="{cy+5}" text-anchor="middle" font-size="15" font-weight="700" fill="{TXT}">&lt;/&gt;</text>')
 
-
-# ───────────────────────── TARJETA PRINCIPAL ─────────────────────────
-def profile():
-    W, H = 1040, 560
-    b = []
-    b.append(f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{BG}" stroke="{LINE}"/>')
-    b.append(f'<path d="M1 15a14 14 0 0 1 14-14h{W-30}a14 14 0 0 1 14 14v25H1z" fill="#111a2c"/>')
-    b.append(f'<line x1="1" y1="40" x2="{W-1}" y2="40" stroke="{LINE}"/>')
-    for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
-        b.append(f'<circle cx="{24+i*20}" cy="20.5" r="6" fill="{c}"/>')
-    b.append(f'<text x="{W/2}" y="25" text-anchor="middle" font-size="13" fill="{DIM}">profile.sh --live</text>')
-
-    # panel izquierdo
-    lx, ly, lw, lh = 20, 56, 360, 484
-    b.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
-    b.append(f'<line x1="{lx}" y1="{ly+40}" x2="{lx+lw}" y2="{ly+40}" stroke="{LINE}"/>')
-    b.append(f'<text x="{lx+18}" y="{ly+25}" font-size="12.5" font-weight="700" fill="{CYAN}" letter-spacing=".5">VISUAL.MAP</text>')
-    b.append(f'<text class="m" x="{lx+lw-18}" y="{ly+25}" text-anchor="end" font-size="10" fill="{DIM}">300x360 / 1-BIT</text>')
-    ax, ay, aw, ah = lx + 30, ly + 62, 300, 360
-    bl = 14
-    for (cx, cy, dx, dy) in [(ax, ay, 1, 1), (ax+aw, ay, -1, 1), (ax, ay+ah, 1, -1), (ax+aw, ay+ah, -1, -1)]:
-        b.append(f'<path d="M{cx} {cy+dy*bl}V{cy}H{cx+dx*bl}" fill="none" stroke="{CYAN}" stroke-width="1.6"/>')
-    pts = dots(aw - 20, ah - 10)
-    # agrupa por bandas horizontales para animar la aparición de arriba a abajo
-    bands = 12
-    bh = (ah - 10) / bands
-    groups = [[] for _ in range(bands)]
-    for (x, y) in pts:
-        groups[min(bands - 1, int(y / bh))].append(f"M{x} {y}h0")
-    b.append(f'<g transform="translate({ax+10} {ay+8})" stroke="{ACC}" stroke-width="2.1" stroke-linecap="round">')
-    for i, g in enumerate(groups):
-        if g:
-            b.append(f'<path class="band" style="animation-delay:{0.15+i*0.09:.2f}s" d="{"".join(g)}"/>')
-    b.append('</g>')
-    b.append(f'<rect class="scan" x="{ax}" y="{ay}" width="{aw}" height="2" fill="{CYAN}" opacity=".55"/>')
-    b.append(f'<line x1="{lx+18}" y1="{ly+lh-34}" x2="{lx+lw-18}" y2="{ly+lh-34}" stroke="{LINE}"/>')
-    b.append(f'<text class="m" x="{lx+18}" y="{ly+lh-14}" font-size="10" fill="{DIM}">PTS {len(pts)} · FS/DITHER</text>')
-    b.append(f'<text class="m" x="{lx+lw-18}" y="{ly+lh-14}" text-anchor="end" font-size="10" fill="{DIM}">SRC: AVATAR</text>')
-
-    # panel derecho
-    rx, ry, rw, rh = 396, 56, 624, 484
-    b.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="10" fill="{PANEL}" stroke="{LINE}"/>')
-    b.append(f'<line x1="{rx}" y1="{ry+40}" x2="{rx+rw}" y2="{ry+40}" stroke="{LINE}"/>')
-    b.append(f'<text x="{rx+18}" y="{ry+25}" font-size="12.5" font-weight="700" fill="{CYAN}" letter-spacing=".5">SYSTEM.INFO</text>')
-    handle = "@" + USER
-    pw = len(handle) * 7.2 + 28
-    px = rx + rw - 12 - pw
-    b.append(f'<rect x="{px}" y="{ry+8}" width="{pw}" height="24" rx="12" fill="#13324a" stroke="#1f4d6b"/>')
-    b.append(f'<text x="{px+pw/2}" y="{ry+24.5}" text-anchor="middle" font-size="12" fill="{CYAN}">{handle}</text>')
-    b.append(f'<circle class="blink" cx="{px-52}" cy="{ry+20}" r="4.5" fill="{RED}"/>')
-    b.append(f'<text x="{px-42}" y="{ry+24.5}" font-size="11" font-weight="700" fill="{RED}">LIVE</text>')
-    y0, gap = ry + 74, 31
-    for i, (k, v) in enumerate(INFO):
-        y = y0 + i * gap
-        d = 0.4 + i * 0.12
-        b.append(f'<g class="row" style="animation-delay:{d:.2f}s">'
-                 f'<text x="{rx+20}" y="{y}" font-size="13.5" fill="{DIM}">{esc(k)}</text>'
-                 f'<line x1="{rx+20+len(k)*7.4+10}" y1="{y-4}" x2="{rx+rw-30-len(v)*7.6}" y2="{y-4}" stroke="{LINE}" stroke-dasharray="1 4"/>'
-                 f'<text x="{rx+rw-20}" y="{y}" text-anchor="end" font-size="13.5" font-weight="600" fill="{TXT}">{esc(v)}</text></g>')
-    fy = ry + rh - 34
-    b.append(f'<line x1="{rx+18}" y1="{fy}" x2="{rx+rw-18}" y2="{fy}" stroke="{LINE}"/>')
-    b.append(f'<circle class="blink2" cx="{rx+23}" cy="{fy+16}" r="4" fill="{GREEN}"/>')
-    b.append(f'<text class="m" x="{rx+33}" y="{fy+20}" font-size="10.5" fill="{GREEN}">ALL SYSTEMS NOMINAL</text>')
-    b.append(f'<text class="m" x="{rx+rw-18}" y="{fy+20}" text-anchor="end" font-size="10.5" fill="{DIM}">UTC-5 · COLOMBIA NODE</text>')
-    b.append(f'<text class="m cursor" x="{rx+20}" y="{fy-14}" font-size="12" fill="{ACC}">$ whoami --verbose ▍</text>')
-
-    style = (" .band{opacity:0;animation:fade .6s ease forwards}"
-             " .row{opacity:0;animation:row .5s ease forwards}"
-             " .scan{animation:scan 3.2s linear infinite}"
-             " .blink{animation:blink 1.2s steps(2) infinite}"
-             " .blink2{animation:pulse 2s ease-in-out infinite}"
-             " .cursor{animation:blink 1s steps(2) infinite}"
-             " @keyframes fade{to{opacity:1}}"
-             " @keyframes row{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}"
-             f" @keyframes scan{{0%{{transform:translateY(0);opacity:0}}10%{{opacity:.55}}90%{{opacity:.55}}100%{{transform:translateY({ah}px);opacity:0}}}}"
+    b.append(f'<text class="m" x="56" y="70" font-size="14" fill="{DIM}">hola, soy</text>')
+    b.append(f'<text x="54" y="128" font-size="54" font-weight="800" fill="url(#g)" letter-spacing="-1">{esc(NAME_SHORT)}</text>')
+    tw = len(TAGLINE) * 9.7 + 30
+    b.append(f'<g clip-path="url(#tag)"><text class="m" x="56" y="168" font-size="16" fill="{TXT}">'
+             f'<tspan fill="{PINK}">&gt;</tspan> {esc(TAGLINE)}</text>'
+             f'<rect class="type" x="52" y="150" width="{tw}" height="26" fill="{BG}"/></g>')
+    b.append(f'<rect class="caret" x="{56+tw-18}" y="153" width="9" height="19" fill="{AMBER}"/>')
+    x = 56
+    for t, c in [("disponible para proyectos", GREEN), ("UTC-5", BLUE)]:
+        w = len(t) * 7.2 + 34
+        b.append(f'<rect x="{x}" y="186" width="{w}" height="24" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
+                 f'<circle class="pulse" cx="{x+14}" cy="198" r="4" fill="{c}"/>'
+                 f'<text class="m" x="{x+25}" y="202" font-size="11.5" fill="{DIM}">{t}</text>')
+        x += w + 10
+    defs = (f'<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">'
+            f'<circle cx="2" cy="2" r="1" fill="#1a2030"/></pattern>'
+            f'<clipPath id="tag"><rect x="50" y="148" width="{tw+10}" height="30"/></clipPath>')
+    style = (" .spin{animation:spin linear infinite}"
+             f" .type{{animation:type 2.4s steps({len(TAGLINE)+2}) .6s forwards}}"
+             " .caret{opacity:0;animation:show 0s 3s forwards,blink 1s steps(2) 3s infinite}"
+             " .pulse{animation:pulse 2s ease-in-out infinite}"
+             " @keyframes spin{to{transform:rotate(360deg)}}"
+             f" @keyframes type{{to{{transform:translateX({tw}px)}}}}"
+             " @keyframes show{to{opacity:1}}"
              " @keyframes blink{50%{opacity:0}}"
-             " @keyframes pulse{50%{opacity:.35}}")
-    write("profile.svg", svg(W, H, "".join(b), style))
+             " @keyframes pulse{50%{opacity:.3}}")
+    write("hero.svg", svg(W, H, "".join(b), style, defs))
 
 
-# ───────────────────────── TÍTULOS ─────────────────────────
-def title(name, text):
-    W, H = 1000, 70
-    body = (f'<text x="{W/2}" y="42" text-anchor="middle" font-size="32" font-weight="500" fill="{TXT}">{esc(text)}</text>'
-            f'<line x1="0" y1="62" x2="{W}" y2="62" stroke="#30363d" stroke-width="1.5"/>')
+# ───────────────────────── EDITOR ─────────────────────────
+def editor():
+    W = 1000
+    lh, top = 22, 86
+    H = top + len(CODE) * lh + 52
+    side = 230
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{PANEL2}" stroke="{LINE}"/>']
+    b.append(f'<path d="M1 13a12 12 0 0 1 12-12h{W-26}a12 12 0 0 1 12 12v23H1z" fill="{PANEL}"/>')
+    for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
+        b.append(f'<circle cx="{22+i*18}" cy="18" r="5.5" fill="{c}"/>')
+    b.append(f'<text x="{W/2}" y="23" text-anchor="middle" font-size="12.5" fill="{DIM}">{USER} — Visual Studio Code</text>')
+    b.append(f'<line x1="1" y1="36" x2="{W-1}" y2="36" stroke="{LINE}"/>')
+    b.append(f'<rect x="1" y="36" width="{side}" height="{H-62}" fill="{PANEL}"/>')
+    b.append(f'<line x1="{side+1}" y1="36" x2="{side+1}" y2="{H-26}" stroke="{LINE}"/>')
+    b.append(f'<text x="20" y="62" font-size="11" font-weight="700" fill="{DIM}" letter-spacing="1">EXPLORADOR</text>')
+    b.append(f'<text class="m" x="20" y="90" font-size="12.5" fill="{TXT}">▾ oscar</text>')
+    y = 112
+    for f, c, act in [("perfil.ts", BLUE, True), ("README.md", CYAN, False)]:
+        if act:
+            b.append(f'<rect x="1" y="{y-15}" width="{side}" height="22" fill="#1a2233"/>')
+        b.append(f'<rect x="38" y="{y-9}" width="8" height="8" rx="2" fill="{c}"/>'
+                 f'<text class="m" x="54" y="{y}" font-size="12.5" fill="{TXT if act else DIM}">{f}</text>')
+        y += 24
+    b.append(f'<text class="m" x="20" y="{y+8}" font-size="12.5" fill="{TXT}">▾ proyectos</text>')
+    y += 32
+    for r, _, _, c in PROJECTS:
+        name = r if len(r) <= 20 else r[:19] + "…"
+        b.append(f'<circle cx="42" cy="{y-4}" r="4" fill="{c}"/>'
+                 f'<text class="m" x="54" y="{y}" font-size="12" fill="{DIM}">{esc(name)}</text>')
+        y += 24
+    tx = side + 1
+    b.append(f'<rect x="{tx}" y="37" width="130" height="32" fill="{PANEL2}"/>'
+             f'<rect x="{tx}" y="37" width="130" height="2" fill="url(#g)"/>'
+             f'<rect x="{tx+16}" y="49" width="8" height="8" rx="2" fill="{BLUE}"/>'
+             f'<text class="m" x="{tx+32}" y="58" font-size="12.5" fill="{TXT}">perfil.ts</text>'
+             f'<text class="m" x="{tx+110}" y="58" font-size="12" fill="{DIM}">×</text>')
+    b.append(f'<rect x="{tx+130}" y="37" width="{W-tx-131}" height="32" fill="{PANEL}"/>'
+             f'<text class="m" x="{tx+148}" y="58" font-size="12.5" fill="{FAINT}">README.md</text>')
+    b.append(f'<line x1="{tx}" y1="69" x2="{W-1}" y2="69" stroke="{LINE}"/>')
+    cx0 = side + 60
+    cw = W - cx0 - 20
+    t, cps, kf, segs = 0.5, 0.012, [], []
+    for i, ln in enumerate(CODE):
+        y = top + 14 + i * lh
+        b.append(f'<text class="m" x="{side+40}" y="{y}" text-anchor="end" font-size="12.5" fill="{FAINT}">{i+1}</text>')
+        if not ln:
+            continue
+        spans = "".join(f'<tspan fill="{TOK[k]}">{esc(s)}</tspan>' for k, s in ln)
+        n = len("".join(s for _, s in ln))
+        dur = n * cps
+        width = n * 7.6 + 4
+        b.append(f'<text class="m" x="{cx0}" y="{y}" font-size="13" xml:space="preserve">{spans}</text>')
+        b.append(f'<g clip-path="url(#code)"><rect x="{cx0-2}" y="{y-15}" width="{cw}" height="{lh}" fill="{PANEL2}" '
+                 f'class="cv" style="animation-name:t{i}"/></g>')
+        segs.append((i, n, width, t, t + dur))
+        t += dur + 0.05
+    total = t + 0.3
+    for i, n, width, a, e in segs:
+        pa, pe = 100 * a / total, 100 * e / total
+        kf.append(f" @keyframes t{i}{{0%,{pa:.2f}%{{transform:none;animation-timing-function:steps({n})}}"
+                  f"{pe:.2f}%,100%{{transform:translateX({width:.0f}px)}}}}")
+    kf.append(f" .cv{{animation-duration:{total:.2f}s;animation-fill-mode:forwards}}"
+              f" .caret{{animation:show {total:.2f}s steps(1,end) forwards,blink 1s steps(2) infinite}}"
+              " @keyframes show{0%{opacity:0}99%{opacity:0}100%{opacity:1}}")
+    end_y = top + 14 + (len(CODE) - 1) * lh
+    endx = cx0 + len("".join(s for _, s in CODE[-1])) * 7.6 + 4
+    b.append(f'<rect class="caret" x="{endx:.0f}" y="{end_y-13}" width="2" height="17" fill="{AMBER}"/>')
+    sy = H - 26
+    b.append(f'<path d="M1 {sy}h{W-2}v13a12 12 0 0 1-12 12H13A12 12 0 0 1 1 {sy+13}z" fill="#1b2130"/>')
+    b.append(f'<text class="m" x="18" y="{sy+17}" font-size="11.5" fill="{TXT}" xml:space="preserve"><tspan fill="{PINK}">⎇</tspan> main   <tspan fill="{GREEN}">✓</tspan> 0 errores</text>')
+    b.append(f'<text class="m" x="{W-18}" y="{sy+17}" text-anchor="end" font-size="11.5" fill="{DIM}" xml:space="preserve">'
+             f'Ln {len(CODE)}, Col 1   UTF-8   TypeScript   <tspan fill="{GREEN}">● en línea</tspan></text>')
+    defs = f'<clipPath id="code"><rect x="{cx0-2}" y="70" width="{cw}" height="{H-96}"/></clipPath>'
+    style = "".join(kf) + " @keyframes blink{50%{opacity:0}}"
+    write("editor.svg", svg(W, H, "".join(b), style, defs))
+
+
+# ───────────────────────── TÍTULOS DE SECCIÓN ─────────────────────────
+def section(name, num, text):
+    W, H = 1000, 56
+    tw = len(text) * 13.5
+    body = (f'<text class="m" x="2" y="36" font-size="15" fill="{PINK}">// {num:02d}</text>'
+            f'<text x="56" y="37" font-size="24" font-weight="700" fill="{TXT}">{esc(text)}</text>'
+            f'<rect x="{70+tw}" y="28" width="{W-72-tw}" height="1.5" fill="url(#g)" opacity=".5"/>')
     write(name, svg(W, H, body))
 
 
-# ───────────────────────── PILDORAS ─────────────────────────
-def pills(name, items, glow=False):
-    H, gap = 40, 12
-    widths = [len(t) * 10 + 52 for t, *_ in items]
+# ───────────────────────── BARRAS ─────────────────────────
+def bars():
+    W = 1000
+    H = 80 + max(len(SKILLS), len(LANGS)) * 40
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>']
+    for col, (head, data) in enumerate([("habilidades", SKILLS), ("lenguajes", LANGS)]):
+        x0 = 36 + col * 490
+        b.append(f'<text class="m" x="{x0}" y="44" font-size="13" fill="{DIM}">'
+                 f'<tspan fill="{PINK}">const</tspan> {head} <tspan fill="{FAINT}">=</tspan></text>')
+        for i, (lab, v) in enumerate(data):
+            y = 84 + i * 40
+            tw = 420
+            d = 0.2 + (col * len(SKILLS) + i) * 0.08
+            b.append(f'<text x="{x0}" y="{y}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>'
+                     f'<text class="m" x="{x0+tw}" y="{y}" text-anchor="end" font-size="12.5" fill="{DIM}">{v}%</text>'
+                     f'<rect x="{x0}" y="{y+9}" width="{tw}" height="7" rx="3.5" fill="#1c2232"/>'
+                     f'<rect class="bar" style="animation-delay:{d:.2f}s" x="{x0}" y="{y+9}" width="{tw*v/100:.0f}" height="7" rx="3.5" fill="url(#g)"/>')
+    style = (" .bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);"
+             "animation:grow 1.2s cubic-bezier(.2,.8,.2,1) forwards}"
+             " @keyframes grow{to{transform:scaleX(1)}}")
+    write("skills.svg", svg(W, H, "".join(b), style))
+
+
+# ───────────────────────── CHIPS ─────────────────────────
+def chips(name, items, big=False):
+    fs, H, gap = (15, 40, 12) if big else (13, 32, 10)
+    cw = 8.8 if big else 7.8
+    widths = [len(t) * cw + (58 if big else 30) for t in items]
     W = sum(widths) + gap * (len(items) - 1) + 4
-    x, b = 2, []
-    for (t, *rest), w in zip(items, widths):
-        c = rest[-1]
-        b.append(f'<rect x="{x}" y="2" width="{w}" height="{H-4}" rx="6" fill="#0d1117" stroke="#30363d"/>'
-                 f'<rect x="{x+16}" y="{H/2-5}" width="10" height="10" rx="2" fill="{c}" transform="rotate(45 {x+21} {H/2})"/>'
-                 f'<text x="{x+36}" y="{H/2+5.5}" font-size="15" font-weight="500" fill="{TXT}" letter-spacing="1">{esc(t)}</text>')
+    b, x = [], 2
+    for t, w in zip(items, widths):
+        b.append(f'<rect x="{x}" y="2" width="{w}" height="{H-4}" rx="{(H-4)/2}" fill="{PANEL}" stroke="{LINE}" stroke-width="1.5"/>')
+        if big:
+            b.append(f'<text class="m" x="{x+20}" y="{H/2+5}" font-size="{fs}" fill="{PINK}">↗</text>')
+        tx = x + w / 2 + (10 if big else 0)
+        b.append(f'<text class="m" x="{tx}" y="{H/2+4.5}" text-anchor="middle" font-size="{fs}" fill="{TXT}">{esc(t)}</text>')
         x += w + gap
     write(name, svg(W, H, "".join(b)))
 
 
-# ───────────────────────── RADARES ─────────────────────────
-def radar(name, heading, data):
-    W, H = 520, 440
-    cx, cy, R = W / 2, 245, 120
-    n = len(data)
-    ang = [-math.pi / 2 + 2 * math.pi * i / n for i in range(n)]
-    pt = lambda a, r: (cx + r * math.cos(a), cy + r * math.sin(a))
-    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{BG}" stroke="#30363d"/>',
-         f'<text x="{W/2}" y="40" text-anchor="middle" font-size="17" font-weight="600" fill="{TXT}">{esc(heading)}</text>']
-    for k in range(1, 6):
-        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(a, R * k / 5) for a in ang))
-        b.append(f'<polygon points="{ring}" fill="none" stroke="#2a3140"/>')
-    for a in ang:
-        x, y = pt(a, R)
-        b.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#2a3140"/>')
-    poly = [pt(a, R * v / 100) for a, (_, v) in zip(ang, data)]
-    ps = " ".join(f"{x:.1f},{y:.1f}" for x, y in poly)
-    b.append(f'<g class="grow" style="transform-origin:{cx}px {cy}px">'
-             f'<polygon points="{ps}" fill="{ACC}" fill-opacity=".22" stroke="{ACC}" stroke-width="2.2" stroke-linejoin="round"/>')
-    for x, y in poly:
-        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{ACC}"/>')
-    b.append('</g>')
-    for a, (lab, v) in zip(ang, data):
-        x, y = pt(a, R + 26)
-        c = math.cos(a)
-        anchor = "middle" if abs(c) < 0.3 else ("start" if c > 0 else "end")
-        if abs(c) < 0.3:
-            y += -14 if math.sin(a) < 0 else 10
-        b.append(f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" font-size="13.5" font-weight="500" fill="{TXT}">{esc(lab)}</text>'
-                 f'<text x="{x:.1f}" y="{y+16:.1f}" text-anchor="{anchor}" font-size="11.5" fill="{DIM}">{v}</text>')
-    style = (" .grow{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}"
-             " @keyframes grow{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}")
-    write(name, svg(W, H, "".join(b), style))
-
-
 # ───────────────────────── PROYECTOS ─────────────────────────
 def project_card(i, repo, desc, lang, color):
-    W, H = 490, 120
-    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="10" fill="{PANEL}" stroke="{LINE}"/>',
-         f'<text class="m" x="22" y="32" font-size="11" fill="{CYAN}">REPO.{i+1:02d}</text>',
-         f'<text x="22" y="58" font-size="17" font-weight="600" fill="{TXT}">{esc(repo)}</text>',
-         f'<text x="22" y="82" font-size="13" fill="{DIM}">{esc(desc)}</text>',
-         f'<circle cx="28" cy="101" r="5" fill="{color}"/>',
-         f'<text x="40" y="105" font-size="12" fill="{DIM}">{lang}</text>',
-         f'<text x="{W-22}" y="32" text-anchor="end" font-size="15" fill="{ACC}">↗</text>']
-    write(f"card-{i+1}.svg", svg(W, H, "".join(b)))
+    W, H = 490, 132
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="{PANEL}" stroke="{LINE}"/>',
+         f'<rect x="1" y="16" width="4" height="{H-32}" rx="2" fill="url(#gv)"/>',
+         f'<text class="m" x="24" y="32" font-size="11.5" fill="{FAINT}">./proyectos/<tspan fill="{AMBER}">{i+1:02d}</tspan></text>',
+         f'<text x="24" y="62" font-size="18" font-weight="700" fill="{TXT}">{esc(repo)}</text>',
+         f'<text x="24" y="88" font-size="13.5" fill="{DIM}">{esc(desc)}</text>',
+         f'<circle cx="30" cy="110" r="5" fill="{color}"/>',
+         f'<text class="m" x="42" y="114" font-size="12" fill="{DIM}">{lang}</text>',
+         f'<text class="m" x="{W-24}" y="114" text-anchor="end" font-size="12" fill="{PINK}">ver repo →</text>']
+    defs = (f'<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{AMBER}"/><stop offset="1" stop-color="{BLUE}"/></linearGradient>')
+    write(f"project-{i+1}.svg", svg(W, H, "".join(b), defs=defs))
 
 
 # ───────────────────────── README ─────────────────────────
 def readme():
     cards = "\n".join(
-        f'  <a href="https://github.com/{USER}/{r}"><img src="card-{i+1}.svg" width="49%" alt="{r}" /></a>'
+        f'  <a href="https://github.com/{USER}/{r}"><img src="project-{i+1}.svg" width="49%" alt="{r}" /></a>'
         for i, (r, *_) in enumerate(PROJECTS))
     connect = "\n".join(
-        f'  <a href="{url}"><img src="badge-{i+1}.svg" height="34" alt="{t.title()}" /></a>'
-        for i, (t, url, _) in enumerate(CONNECT))
-    md = f"""<div align="center">
+        f'  <a href="{url}"><img src="link-{i+1}.svg" height="40" alt="{t}" /></a>'
+        for i, (t, url) in enumerate(CONNECT))
+    md = f"""<p align="center"><img src="hero.svg" width="100%" alt="Oscar Angucho · Full-Stack Developer Jr." /></p>
 
-<img src="profile.svg" alt="Oscar Angucho · profile" width="100%" />
+<p align="center"><img src="editor.svg" width="100%" alt="perfil.ts" /></p>
 
-</div>
-
-<p align="center"><img src="title-stack.svg" width="100%" alt="Stack" /></p>
+<p align="center"><img src="sec-stack.svg" width="100%" alt="Stack" /></p>
 
 <p align="center">
   <img src="https://skillicons.dev/icons?i=ts,js,html,css,react,nodejs,express,flutter,dart,postgres,supabase,vercel&perline=12" alt="Tech stack" />
 </p>
 
-<p align="center">
-  <img src="badges-tools.svg" height="34" alt="Git, GitHub, VS Code, Vercel, Render" />
-</p>
+<p align="center"><img src="tools.svg" height="32" alt="{', '.join(t.title() for t in TOOLS)}" /></p>
 
-<p align="center"><img src="title-signals.svg" width="100%" alt="Signals" /></p>
+<p align="center"><img src="sec-skills.svg" width="100%" alt="Habilidades" /></p>
 
-<p align="center">
-  <img src="radar-skills.svg" width="49%" alt="Skill radar" />
-  <img src="radar-languages.svg" width="49%" alt="Language stack" />
-</p>
+<p align="center"><img src="skills.svg" width="100%" alt="Habilidades y lenguajes" /></p>
 
-<p align="center"><img src="title-projects.svg" width="100%" alt="Projects" /></p>
+<p align="center"><img src="sec-projects.svg" width="100%" alt="Proyectos" /></p>
 
 <p align="center">
 {cards}
 </p>
 
-<p align="center"><img src="title-connect.svg" width="100%" alt="Connect" /></p>
+<p align="center"><img src="sec-contact.svg" width="100%" alt="Contacto" /></p>
 
 <p align="center">
 {connect}
@@ -287,14 +300,15 @@ def readme():
 
 
 if __name__ == "__main__":
-    profile()
-    for n, t in [("stack", "Stack"), ("signals", "Signals"), ("projects", "Projects"), ("connect", "Connect")]:
-        title(f"title-{n}.svg", t)
-    pills("badges-tools.svg", TOOLS)
-    for i, (t, _, c) in enumerate(CONNECT):
-        pills(f"badge-{i+1}.svg", [(t, c)])
-    radar("radar-skills.svg", "Skill Radar", SKILLS)
-    radar("radar-languages.svg", "Language Stack", LANGS)
+    hero()
+    editor()
+    for n, (k, t) in enumerate([("stack", "Stack"), ("skills", "Habilidades"),
+                                ("projects", "Proyectos"), ("contact", "Contacto")], 1):
+        section(f"sec-{k}.svg", n, t)
+    bars()
+    chips("tools.svg", TOOLS)
+    for i, (t, _) in enumerate(CONNECT):
+        chips(f"link-{i+1}.svg", [t], big=True)
     for i, p in enumerate(PROJECTS):
         project_card(i, *p)
     readme()
