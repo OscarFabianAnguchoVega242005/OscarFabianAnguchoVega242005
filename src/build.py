@@ -311,7 +311,7 @@ def readme():
 <p align="center"><img src="sec-stack.svg" width="100%" alt="Stack" /></p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=ts,js,html,css,react,nodejs,express,flutter,dart,postgres,supabase,vercel&perline=12" alt="Tech stack" />
+  <img src="https://skillicons.dev/icons?i=ts,js,html,css,react,nodejs,express,flutter,dart,postgres,supabase,firebase,vercel,netlify,cloudflare&perline=8" alt="Tech stack" />
 </p>
 
 <p align="center"><img src="tools.svg" height="32" alt="{', '.join(t.title() for t in TOOLS)}" /></p>
