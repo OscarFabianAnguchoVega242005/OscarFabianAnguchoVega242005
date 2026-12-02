@@ -5,7 +5,7 @@
 <p align="center"><img src="sec-stack.svg" width="100%" alt="Stack" /></p>
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=ts,js,html,css,react,nodejs,express,flutter,dart,postgres,supabase,firebase,vercel,netlify,cloudflare&perline=8" alt="Tech stack" />
+  <img src="stack.svg" width="80%" alt="TypeScript, JavaScript, HTML, CSS, React, Node.js, Express, Flutter, Dart, PostgreSQL, Supabase, Firebase, Vercel, Netlify, Cloudflare, Render, VPS (InterServer)" />
 </p>
 
 <p align="center"><img src="tools.svg" height="32" alt="Git, Github, Vs Code, Vercel, Render, Supabase" /></p>
