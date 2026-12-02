@@ -12,7 +12,7 @@
 
 <p align="center"><img src="sec-skills.svg" width="100%" alt="Habilidades" /></p>
 
-<p align="center"><img src="skills.svg" width="100%" alt="Habilidades y lenguajes" /></p>
+<p align="center"><img src="habilidades.svg" width="100%" alt="Habilidades y lenguajes" /></p>
 
 <p align="center"><img src="sec-projects.svg" width="100%" alt="Proyectos" /></p>
 

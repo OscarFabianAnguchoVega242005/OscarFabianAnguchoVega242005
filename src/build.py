@@ -258,7 +258,7 @@ def bars():
     style = (" .bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);"
              "animation:grow 1.2s cubic-bezier(.2,.8,.2,1) forwards}"
              " @keyframes grow{to{transform:scaleX(1)}}")
-    write("skills.svg", svg(W, H, "".join(b), style))
+    write("habilidades.svg", svg(W, H, "".join(b), style))
 
 
 # ───────────────────────── CHIPS ─────────────────────────
@@ -347,7 +347,7 @@ def readme():
 
 <p align="center"><img src="sec-skills.svg" width="100%" alt="Habilidades" /></p>
 
-<p align="center"><img src="skills.svg" width="100%" alt="Habilidades y lenguajes" /></p>
+<p align="center"><img src="habilidades.svg" width="100%" alt="Habilidades y lenguajes" /></p>
 
 <p align="center"><img src="sec-projects.svg" width="100%" alt="Proyectos" /></p>
 
