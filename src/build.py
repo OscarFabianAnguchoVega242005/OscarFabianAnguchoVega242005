@@ -232,9 +232,7 @@ def bars():
         for i, (lab, v, why) in enumerate(data):
             y = 84 + i * 40
             d = 0.2 + (col * len(SKILLS) + i) * 0.08
-            lw = len(lab) * 8.4 + 12
-            b.append(f'<text x="{x0}" y="{y}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}'
-                     f'<tspan class="m" x="{x0+lw:.0f}" font-size="11" font-weight="400" fill="{FAINT}">{esc(why)}</tspan></text>'
+            b.append(f'<text x="{x0}" y="{y}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>'
                      f'<text class="m" x="{x0+tw}" y="{y}" text-anchor="end" font-size="12.5" fill="{DIM}">{v}</text>'
                      f'<rect x="{x0}" y="{y+9}" width="{tw}" height="7" rx="3.5" fill="#1c2232"/>'
                      f'<rect class="bar" style="animation-delay:{d:.2f}s" x="{x0}" y="{y+9}" width="{tw*v/100:.0f}" height="7" rx="3.5" fill="url(#g)"/>')
