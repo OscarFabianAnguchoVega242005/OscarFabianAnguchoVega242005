@@ -26,6 +26,6 @@
 <p align="center"><img src="sec-contact.svg" width="100%" alt="Contacto" /></p>
 
 <p align="center">
-  <a href="https://github.com/OscarFabianAnguchoVega242005"><img src="link-1.svg" height="40" alt="GitHub" /></a>
-  <a href="https://github.com/OscarFabianAnguchoVega242005/DevPro-Solutions"><img src="link-2.svg" height="40" alt="DevPro Solutions" /></a>
+  <a href="https://devpro-solutions.pages.dev/"><img src="contact-web.svg" width="49%" alt="devpro-solutions.pages.dev" /></a>
+  <a href="mailto:Oscarfabianangucho@gmail.com"><img src="contact-mail.svg" width="49%" alt="Oscarfabianangucho@gmail.com" /></a>
 </p>

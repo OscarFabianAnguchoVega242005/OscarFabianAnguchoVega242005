@@ -45,8 +45,10 @@ PROJECTS = [
     ("Nexo-AI-apks", "Descargas de la app Nexo AI para Android", "HTML", "#e34c26"),
     ("Aura-Music-Player", "Reproductor de música local", "HTML", "#e34c26"),
 ]
-CONNECT = [("GitHub", f"https://github.com/{USER}"),
-           ("DevPro Solutions", f"https://github.com/{USER}/DevPro-Solutions")]
+CONNECT = [  # (archivo, ícono, etiqueta, texto visible, acción, enlace)
+    ("contact-web", "web", "sitio web", "devpro-solutions.pages.dev", "visitar", "https://devpro-solutions.pages.dev/"),
+    ("contact-mail", "mail", "correo", "Oscarfabianangucho@gmail.com", "escribirme", "mailto:Oscarfabianangucho@gmail.com"),
+]
 
 # ───────────────────────── ESTILO ─────────────────────────
 BG, PANEL, PANEL2, LINE = "#0b0e14", "#11151f", "#0e121a", "#222938"
@@ -260,14 +262,45 @@ def project_card(i, repo, desc, lang, color):
     write(f"project-{i+1}.svg", svg(W, H, "".join(b), defs=defs))
 
 
+# ───────────────────────── CONTACTO ─────────────────────────
+ICONS = {
+    "web": ('<circle cx="0" cy="0" r="11"/><ellipse cx="0" cy="0" rx="4.8" ry="11"/>'
+            '<path d="M-11 0h22M-9.5 -5.5h19M-9.5 5.5h19"/>'),
+    "mail": ('<rect x="-12" y="-8.5" width="24" height="17" rx="2.5"/>'
+             '<path d="M-11 -7l11 8.5 11-8.5"/>'),
+}
+
+
+def contact_card(fname, icon, label, text, action, _url):
+    W, H = 490, 112
+    b = [f'<rect x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="{PANEL}" stroke="{LINE}"/>',
+         f'<rect class="glow" x="1" y="1" width="{W-2}" height="{H-2}" rx="14" fill="none" stroke="url(#g)" stroke-width="1.5"/>',
+         # mosaico del ícono
+         f'<rect x="22" y="24" width="64" height="64" rx="14" fill="#171d2b" stroke="url(#g)" stroke-width="1.5"/>',
+         f'<g transform="translate(54 56)" fill="none" stroke="url(#gi)" stroke-width="2" '
+         f'stroke-linecap="round" stroke-linejoin="round">{ICONS[icon]}</g>',
+         f'<text class="m" x="106" y="40" font-size="12" fill="{PINK}">// {label}</text>',
+         f'<text x="106" y="66" font-size="{17 if len(text) > 26 else 18}" font-weight="700" fill="{TXT}">{esc(text)}</text>',
+         # botón
+         f'<rect x="{W-50}" y="{H/2-16}" width="32" height="32" rx="16" fill="url(#g)" opacity=".16"/>',
+         f'<text class="m" x="{W-34}" y="{H/2+5}" text-anchor="middle" font-size="15" fill="{AMBER}">→</text>',
+         f'<text class="m" x="106" y="94" font-size="11.5" fill="{DIM}">{action}</text>']
+    defs = (f'<linearGradient id="gi" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{AMBER}"/><stop offset=".5" stop-color="{PINK}"/>'
+            f'<stop offset="1" stop-color="{BLUE}"/></linearGradient>')
+    style = (" .glow{animation:glow 3s ease-in-out infinite}"
+             " @keyframes glow{0%,100%{opacity:.15}50%{opacity:.7}}")
+    write(f"{fname}.svg", svg(W, H, "".join(b), style, defs))
+
+
 # ───────────────────────── README ─────────────────────────
 def readme():
     cards = "\n".join(
         f'  <a href="https://github.com/{USER}/{r}"><img src="project-{i+1}.svg" width="49%" alt="{r}" /></a>'
         for i, (r, *_) in enumerate(PROJECTS))
     connect = "\n".join(
-        f'  <a href="{url}"><img src="link-{i+1}.svg" height="40" alt="{t}" /></a>'
-        for i, (t, url) in enumerate(CONNECT))
+        f'  <a href="{url}"><img src="{f}.svg" width="49%" alt="{txt}" /></a>'
+        for f, _, _, txt, _, url in CONNECT)
     md = f"""<p align="center"><img src="hero.svg" width="100%" alt="Oscar Angucho · Full-Stack Developer Jr." /></p>
 
 <p align="center"><img src="editor.svg" width="100%" alt="perfil.ts" /></p>
@@ -307,8 +340,8 @@ if __name__ == "__main__":
         section(f"sec-{k}.svg", n, t)
     bars()
     chips("tools.svg", TOOLS)
-    for i, (t, _) in enumerate(CONNECT):
-        chips(f"link-{i+1}.svg", [t], big=True)
+    for c in CONNECT:
+        contact_card(*c)
     for i, p in enumerate(PROJECTS):
         project_card(i, *p)
     readme()
