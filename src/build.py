@@ -23,14 +23,16 @@ CODE = [
     [("x", "  "), ("p", "ubicación"), ("x", ": "), ("s", '"Colombia"'), ("x", ",")],
     [("x", "  "), ("p", "enfoque"), ("x", ": ["), ("s", '"Web apps"'), ("x", ", "), ("s", '"Agentes de IA"'), ("x", ", "), ("s", '"Apps móviles"'), ("x", ", "), ("s", '"IoT"'), ("x", "],")],
     [("x", "  "), ("p", "stack"), ("x", ": {")],
-    [("x", "    "), ("p", "frontend"), ("x", ": ["), ("s", '"TypeScript"'), ("x", ", "), ("s", '"React"'), ("x", ", "), ("s", '"HTML/CSS"'), ("x", "],")],
-    [("x", "    "), ("p", "backend"), ("x", ": ["), ("s", '"Node.js"'), ("x", ", "), ("s", '"Express"'), ("x", ", "), ("s", '"Python"'), ("x", ", "), ("s", '"PostgreSQL"'), ("x", "],")],
-    [("x", "    "), ("p", "mobile"), ("x", ": ["), ("s", '"Flutter"'), ("x", ", "), ("s", '"Dart"'), ("x", "],")],
+    [("x", "    "), ("p", "frontend"), ("x", ": ["), ("s", '"TypeScript"'), ("x", ", "), ("s", '"React"'), ("x", ", "), ("s", '"Tailwind"'), ("x", ", "), ("s", '"Vite"'), ("x", "],")],
+    [("x", "    "), ("p", "backend"), ("x", ": ["), ("s", '"Node.js"'), ("x", ", "), ("s", '"Express"'), ("x", ", "), ("s", '"Python"'), ("x", ", "), ("s", '"PostgreSQL"'), ("x", ", "), ("s", '"MySQL"'), ("x", "],")],
+    [("x", "    "), ("p", "mobile"), ("x", ": ["), ("s", '"Flutter"'), ("x", ", "), ("s", '"Dart"'), ("x", ", "), ("s", '"Kotlin"'), ("x", "],")],
+    [("x", "    "), ("p", "iot"), ("x", ": ["), ("s", '"ESP32"'), ("x", ", "), ("s", '"C/C++"'), ("x", ", "), ("s", '"PlatformIO"'), ("x", "],")],
     [("x", "  },")],
     [("x", "  "), ("p", "deploy"), ("x", ": [")],
     [("x", "    "), ("s", '"Cloudflare"'), ("x", ", "), ("s", '"Vercel"'), ("x", ", "), ("s", '"Netlify"'), ("x", ", "), ("s", '"Render"'), ("x", ",")],
     [("x", "    "), ("s", '"Supabase"'), ("x", ", "), ("s", '"Firebase"'), ("x", ", "), ("s", '"VPS"'), ("x", ",")],
     [("x", "  ],")],
+    [("x", "  "), ("p", "seguridad"), ("x", ": "), ("s", '"cero secretos en los repos"'), ("x", ",")],
     [("x", "  "), ("p", "emprendimiento"), ("x", ": "), ("s", '"DevPro Solutions"'), ("x", ",")],
     [("x", "  "), ("p", "aprendiendo"), ("x", ": "), ("n", "true"), ("x", ",")],
     [("x", "};")],
@@ -39,16 +41,17 @@ CODE = [
 ]
 # (nombre, nivel 0-100, respaldo)
 SKILLS = [("Frontend", 85, "React · Tailwind · Vite"), ("Backend", 75, "Express · JWT · Zod"),
-          ("Bases de datos", 75, "Postgres · MySQL · Firestore"), ("Mobile", 75, "Flutter · app en producción"),
-          ("IA / Agentes", 70, "Gemini · MCP · voz"), ("DevOps / Deploy", 70, "VPS · Workers · CI"),
-          ("IoT", 55, "ESP32 · sensores")]
+          ("Bases de datos", 75, "Postgres · MySQL · Firestore"), ("Mobile", 80, "Flutter · 8 apps · auto-update"),
+          ("IA / Agentes", 70, "Gemini · MCP · voz"), ("DevOps / Deploy", 70, "VPS · Workers · Actions"),
+          ("Seguridad", 75, "Helmet · JWT · Zod · rate-limit"), ("IoT", 55, "ESP32 · sensores")]
 LANGS = [("TypeScript", 85, "lenguaje principal"), ("JavaScript", 85, "9 repos"),
-         ("HTML / CSS", 85, "17 repos"), ("Dart", 75, "5 apps Flutter"),
-         ("SQL", 70, "Postgres · MySQL · D1"), ("Python", 60, "voz · Flask")]
-# % real del código en los 26 repos (sin código generado por Flutter ni este repo)
-USAGE = [("TypeScript", 31.8, "#3178c6"), ("JavaScript", 20.1, "#f1e05a"), ("Dart", 16.7, "#00b4ab"),
-         ("HTML", 15.3, "#e34c26"), ("Python", 5.8, "#4b8bbe"), ("CSS", 5.3, "#a27ce6"), ("SQL", 4.8, "#e38c00")]
-TOOLS = ["GIT", "GITHUB", "VS CODE", "VERCEL", "RENDER", "SUPABASE"]
+         ("HTML / CSS", 85, "19 repos"), ("Dart", 80, "8 apps Flutter"),
+         ("SQL", 70, "Postgres · MySQL · Supabase"), ("Python", 60, "voz · Flask")]
+# % real del código en los 29 repos (GitHub, sin código generado por Flutter ni este repo; 12/2026)
+USAGE = [("TypeScript", 33.6, "#3178c6"), ("Dart", 23.9, "#00b4ab"), ("JavaScript", 18.2, "#f1e05a"),
+         ("HTML", 11.9, "#e34c26"), ("Python", 4.9, "#4b8bbe"), ("CSS", 4.6, "#a27ce6"), ("Kotlin", 1.6, "#f18e33")]
+# Vercel, Render y Supabase ya salen como íconos en el stack.
+TOOLS = ["GIT", "GITHUB", "GITHUB ACTIONS", "VS CODE", "ANDROID STUDIO", "PLATFORMIO"]
 PROJECTS = [
     ("Oil-Industry-Control-System", "Sistema de monitoreo y control industrial", "TypeScript", "#3178c6"),
     ("Agente-AI-Frontend", "Interfaz web para un agente de IA", "TypeScript", "#3178c6"),
@@ -240,7 +243,7 @@ def bars():
     x0, full = 36, W - 72
     b.append(f'<line x1="{x0}" y1="{uy-14}" x2="{W-36}" y2="{uy-14}" stroke="{LINE}"/>')
     b.append(f'<text class="m" x="{x0}" y="{uy+10}" font-size="13" fill="{DIM}">'
-             f'<tspan fill="{PINK}">const</tspan> uso <tspan fill="{FAINT}">= // reparto real del código en 26 repos</tspan></text>')
+             f'<tspan fill="{PINK}">const</tspan> uso <tspan fill="{FAINT}">= // reparto real del código en 29 repos</tspan></text>')
     tot = sum(p for _, p, _ in USAGE)
     b.append(f'<clipPath id="uc"><rect x="{x0}" y="{uy+24}" width="{full}" height="10" rx="5"/></clipPath><g clip-path="url(#uc)">')
     x = x0
@@ -340,7 +343,7 @@ def readme():
 <p align="center"><img src="sec-stack.svg" width="100%" alt="Stack" /></p>
 
 <p align="center">
-  <img src="stack.svg" width="80%" alt="TypeScript, JavaScript, HTML, CSS, React, Node.js, Express, Flutter, Dart, PostgreSQL, Supabase, Firebase, Vercel, Netlify, Cloudflare, Render, VPS (InterServer)" />
+  <img src="stack.svg" width="80%" alt="TypeScript, JavaScript, HTML, CSS, React, Tailwind, Vite, Node.js, Express, Python, Flutter, Dart, Kotlin, PostgreSQL, MySQL, Supabase, Firebase, ESP32 / Arduino, Vercel, Netlify, Cloudflare, Render, VPS (InterServer)" />
 </p>
 
 <p align="center"><img src="tools.svg" height="32" alt="{', '.join(t.title() for t in TOOLS)}" /></p>

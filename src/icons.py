@@ -2,11 +2,12 @@
 import re, urllib.request
 from pathlib import Path
 
-IDS = "ts,js,html,css,react,nodejs,express,flutter,dart,postgres,supabase,firebase,vercel,netlify,cloudflare"
-PER_LINE = 9
+IDS = ("ts,js,html,css,react,tailwind,vite,nodejs,express,py,flutter,dart,kotlin,"
+       "postgres,mysql,supabase,firebase,arduino,vercel,netlify,cloudflare")
+PER_LINE = 12
 OUT = Path(__file__).resolve().parent.parent / "stack.svg"
 
-req = urllib.request.Request(f"https://skillicons.dev/icons?i={IDS}&perline=15", headers={"User-Agent": "Mozilla/5.0"})
+req = urllib.request.Request(f"https://skillicons.dev/icons?i={IDS}&perline=21", headers={"User-Agent": "Mozilla/5.0"})
 raw = urllib.request.urlopen(req).read().decode()
 tiles = re.findall(r'<g transform="translate\([^)]*\)">\s*(<svg.*?</svg>)\s*</g>', raw, re.S)
 assert len(tiles) == len(IDS.split(",")), len(tiles)

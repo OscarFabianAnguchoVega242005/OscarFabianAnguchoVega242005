@@ -5,10 +5,10 @@
 <p align="center"><img src="sec-stack.svg" width="100%" alt="Stack" /></p>
 
 <p align="center">
-  <img src="stack.svg" width="80%" alt="TypeScript, JavaScript, HTML, CSS, React, Node.js, Express, Flutter, Dart, PostgreSQL, Supabase, Firebase, Vercel, Netlify, Cloudflare, Render, VPS (InterServer)" />
+  <img src="stack.svg" width="80%" alt="TypeScript, JavaScript, HTML, CSS, React, Tailwind, Vite, Node.js, Express, Python, Flutter, Dart, Kotlin, PostgreSQL, MySQL, Supabase, Firebase, ESP32 / Arduino, Vercel, Netlify, Cloudflare, Render, VPS (InterServer)" />
 </p>
 
-<p align="center"><img src="tools.svg" height="32" alt="Git, Github, Vs Code, Vercel, Render, Supabase" /></p>
+<p align="center"><img src="tools.svg" height="32" alt="Git, Github, Github Actions, Vs Code, Android Studio, Platformio" /></p>
 
 <p align="center"><img src="sec-skills.svg" width="100%" alt="Habilidades" /></p>
 
