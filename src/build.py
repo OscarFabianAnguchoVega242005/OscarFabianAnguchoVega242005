@@ -43,7 +43,7 @@ CODE = [
 SKILLS = [("Frontend", 85, "React · Tailwind · Vite"), ("Backend", 75, "Express · JWT · Zod"),
           ("Bases de datos", 75, "Postgres · MySQL · Firestore"), ("Mobile", 80, "Flutter · 8 apps · auto-update"),
           ("IA / Agentes", 70, "Gemini · MCP · voz"), ("DevOps / Deploy", 70, "VPS · Workers · Actions"),
-          ("Seguridad", 75, "Helmet · JWT · Zod · rate-limit"), ("IoT", 55, "ESP32 · sensores")]
+          ("Seguridad", 80, "Helmet · CSP · JWT · Zod"), ("IoT", 55, "ESP32 · sensores")]
 LANGS = [("TypeScript", 85, "lenguaje principal"), ("JavaScript", 85, "9 repos"),
          ("HTML / CSS", 85, "19 repos"), ("Dart", 80, "8 apps Flutter"),
          ("SQL", 70, "Postgres · MySQL · Supabase"), ("Python", 60, "voz · Flask")]
