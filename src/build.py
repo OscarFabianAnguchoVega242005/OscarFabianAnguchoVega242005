@@ -364,6 +364,14 @@ def readme():
 {connect}
 </p>
 """
+    # Huella del contenido en cada imagen (?v=...): si un SVG cambia, cambia
+    # su enlace y GitHub/el navegador no muestran la versión vieja en caché.
+    import hashlib, re
+    def huella(m):
+        f = OUT / m.group(1)
+        v = hashlib.sha256(f.read_bytes()).hexdigest()[:8] if f.exists() else ""
+        return f'src="{m.group(1)}?v={v}"' if v else m.group(0)
+    md = re.sub(r'src="([\w.-]+\.svg)"', huella, md)
     write("README.md", md)
 
 
