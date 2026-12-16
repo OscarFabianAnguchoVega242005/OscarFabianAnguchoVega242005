@@ -271,7 +271,7 @@ def pt(r, deg):
 
 
 def skills():
-    H = 448
+    H = 508
     b = [window(W, H, "02 · habilidades", "sysmon")]
     cx, cy, R, T_ = 190, 205, 108, 6.0
     n = len(SKILLS)
@@ -307,31 +307,22 @@ def skills():
                  f'width="{bw*lvl/100:.0f}" height="5" rx="2.5" fill="{ACC}"/>' +
                  T(W - 24, y, f"{lvl}%", 14, DIM, anchor="end"))
 
-    # reparto real de lenguajes (tonos del mismo verde)
+    # reparto real de lenguajes: una barra por lenguaje, en dos columnas
     uy = 372
     b.append(f'<path d="M24 {uy-22}.5H{W-24}" stroke="{LINE}"/>')
     b.append(T(24, uy, "CÓDIGO REAL EN 29 REPOS", 12, MUTED))
-    full = W - 48
-    tot = sum(p for _, p in USAGE)
-    ops = [1, .78, .6, .46, .34, .25, .17]
-    x, segs = 24.0, []
-    for (_, p), o in zip(USAGE, ops):
-        w = full * p / tot
-        segs.append(f'<rect x="{x:.1f}" y="{uy+14}" width="{max(w-3, 1.5):.1f}" height="6" rx="2" fill="{ACC}" fill-opacity="{o}"/>')
-        x += w
-    b.append(f'<g class="grow">{"".join(segs)}</g>')
-    items = [(f"{lab} ", f"{p}%", o) for (lab, p), o in zip(USAGE, ops)]
-    widths = [tw(a + c, 12.5) + 16 for a, c, _ in items]
-    gap = (full - sum(widths)) / (len(items) - 1)
-    rows = 1 if gap >= 12 else 2
-    lx, ly = 24.0, uy + 50
-    per = len(items) if rows == 1 else 4
-    for k, ((a, c, o), wd) in enumerate(zip(items, widths)):
-        if k == per:
-            lx, ly = 24.0, ly + 24
-        b.append(f'<rect x="{lx:.1f}" y="{ly-9}" width="9" height="9" rx="2" fill="{ACC}" fill-opacity="{o}"/>'
-                 + T(lx + 16, ly, [(a, TXT), (c, MUTED)], 12.5))
-        lx += wd + (gap if rows == 1 else 40)
+    top = max(p for _, p in USAGE)
+    per_col = math.ceil(len(USAGE) / 2)
+    colw, sep = (W - 48 - 48) / 2, 48
+    for k, (lab, p) in enumerate(USAGE):
+        x = 24 + (k // per_col) * (colw + sep)
+        y = uy + 34 + (k % per_col) * 27
+        lb, lw = x + 118, colw - 118 - 64
+        b.append(T(x, y, lab, 14, TXT) +
+                 f'<rect x="{lb:.1f}" y="{y-7}" width="{lw:.1f}" height="5" rx="2.5" fill="{TRACK}"/>'
+                 f'<rect class="bar" style="animation-delay:{0.9+k*0.07:.2f}s" x="{lb:.1f}" y="{y-7}" '
+                 f'width="{lw*p/top:.1f}" height="5" rx="2.5" fill="{ACC}"/>' +
+                 T(x + colw, y, f"{p}%", 14, DIM, anchor="end"))
     style = (f" .sweep{{animation:spin {T_}s linear infinite}} @keyframes spin{{to{{transform:rotate(360deg)}}}}"
              " .shape{transform-box:fill-box;transform-origin:center;animation:pop 1s cubic-bezier(.2,.8,.2,1) .2s both}"
              " @keyframes pop{from{transform:scale(0);opacity:0}}"
