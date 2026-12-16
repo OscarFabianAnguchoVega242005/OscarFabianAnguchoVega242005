@@ -1,9 +1,13 @@
 """Genera los SVG y el README del perfil de GitHub (diseño "terminal", sobrio).
-Uso:  python src/build.py   (desde la raíz del repo)
+Uso:  python src/build.py   (desde la raíz del repo; requiere `pip install fonttools`)
 Edita la sección DATOS y vuelve a ejecutar. Todo es SVG animado con CSS (sin JS).
 
-Reglas de diseño: un solo color de acento (verde) + grises; misma ventana en todos
-los bloques; sin brillos ni efectos pesados.
+Reglas de diseño
+- Un solo color de acento (verde) + grises; la misma ventana en todos los bloques.
+- El texto se dibuja como trazos vectoriales con JetBrains Mono (src/fonts, licencia OFL):
+  GitHub bloquea fuentes dentro de los SVG, así que así se ve idéntico y nítido en
+  cualquier equipo, y los anchos cuadran exacto.
+- Ancho de diseño 880 px = ancho real del README en el perfil: no se escala, no se ve borroso.
 """
 import base64
 import hashlib
@@ -11,7 +15,12 @@ import math
 import re
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+SRC = Path(__file__).resolve().parent
+OUT = SRC.parent
 USER = "OscarFabianAnguchoVega242005"
 
 # ───────────────────────── DATOS ─────────────────────────
@@ -30,39 +39,36 @@ INFO = [  # bloque tipo neofetch del encabezado
     ("estado", "aprendiendo siempre"),
 ]
 
-# Salida de "nmap": cada puerto es un área de trabajo.  (puerto, estado, servicio, versión)
+# Salida de "nmap": cada puerto es un área de trabajo.  (puerto, servicio, tecnologías)
 PORTS = [
-    ("22/tcp", "open", "devops", "VPS · Cloudflare · Vercel · Render · Actions"),
-    ("443/tcp", "open", "frontend", "React · TypeScript · Tailwind · Vite"),
-    ("1883/tcp", "open", "iot", "ESP32 · C/C++ · PlatformIO"),
-    ("3000/tcp", "open", "backend", "Node.js · Express · Python"),
-    ("5432/tcp", "open", "databases", "PostgreSQL · MySQL · Supabase · Firebase"),
-    ("5555/tcp", "open", "mobile", "Flutter · Dart · Kotlin"),
-    ("8443/tcp", "open", "hardening", "Helmet · CSP · JWT · CORS · rate-limit"),
-    ("11434/tcp", "open", "ai-agents", "Gemini · MCP · voz"),
+    ("22/tcp", "devops", "VPS · Cloudflare · Vercel · Render · Actions"),
+    ("443/tcp", "frontend", "React · TypeScript · Tailwind · Vite"),
+    ("1883/tcp", "iot", "ESP32 · C/C++ · PlatformIO"),
+    ("3000/tcp", "backend", "Node.js · Express · Python"),
+    ("5432/tcp", "databases", "PostgreSQL · MySQL · Supabase · Firebase"),
+    ("5555/tcp", "mobile", "Flutter · Dart · Kotlin"),
+    ("8443/tcp", "hardening", "Helmet · CSP · JWT · CORS · rate-limit"),
+    ("11434/tcp", "ai-agents", "Gemini · MCP · voz"),
 ]
 
-# (nombre, nivel 0-100, respaldo)
-SKILLS = [("Seguridad", 85, "Helmet · CSP · JWT · rate-limit"), ("Frontend", 85, "React · Tailwind · Vite"),
-          ("Mobile", 80, "Flutter · 8 apps"), ("Backend", 75, "Express · JWT · Zod"),
-          ("Bases de datos", 75, "Postgres · MySQL · Firestore"), ("IA / Agentes", 70, "Gemini · MCP · voz"),
-          ("DevOps", 70, "VPS · Workers · Actions"), ("IoT", 55, "ESP32 · sensores")]
+SKILLS = [("Seguridad", 85), ("Frontend", 85), ("Mobile", 80), ("Backend", 75),
+          ("Bases de datos", 75), ("IA / Agentes", 70), ("DevOps", 70), ("IoT", 55)]
 # % real del código en los 29 repos (GitHub, sin código generado; 12/2026)
 USAGE = [("TypeScript", 33.6), ("Dart", 23.9), ("JavaScript", 18.2), ("HTML", 11.9),
          ("Python", 4.9), ("CSS", 4.6), ("Kotlin", 1.6)]
 
 PROJECTS = [
-    ("Oil-Industry-Control-System", "Sistema de monitoreo y control industrial", "TypeScript"),
+    ("Oil-Industry-Control-System", "Monitoreo y control industrial", "TypeScript"),
     ("Agente-AI-Frontend", "Interfaz web para un agente de IA", "TypeScript"),
-    ("Nexo-AI-apks", "Descargas de la app Nexo AI para Android", "HTML"),
+    ("Nexo-AI-apks", "Descargas de la app Nexo AI (Android)", "HTML"),
     ("Aura-Music-Player", "Reproductor de música local", "HTML"),
 ]
 
 # + hecho · * en curso · - pendiente
 MISSION = [
-    ("+", "Endurecer mis propias apps: cabeceras, CSP, CORS cerrado, rate-limit"),
+    ("+", "Endurecer mis apps: cabeceras, CSP, CORS cerrado, rate-limit"),
     ("+", "Cero secretos en los repos: .env fuera y llaves rotadas"),
-    ("*", "OWASP Top 10 a fondo, atacando y defendiendo mis propios proyectos"),
+    ("*", "OWASP Top 10 a fondo, atacando y defendiendo mis proyectos"),
     ("*", "Pentesting web en laboratorios y retos CTF"),
     ("-", "Certificación en ciberseguridad"),
 ]
@@ -71,16 +77,16 @@ SECRET = f"Si decodificaste esto, ya piensas como hacker. Escríbeme: {MAIL}"
 
 # ───────────────────────── ESTILO ─────────────────────────
 BG, BAR, LINE = "#0b100e", "#111815", "#1f2a25"
-TXT, DIM, FAINT = "#dce5e0", "#7f8f88", "#3e4c46"
+TXT, DIM, MUTED, FAINT = "#dce5e0", "#8a9a93", "#5d6d66", "#3a4842"
 ACC = "#4ade80"          # único color de acento
 TRACK = "#18221e"
-MONO = "font-family:'JetBrains Mono','Fira Code','Cascadia Code','SF Mono',Menlo,Consolas,monospace"
-CW = 0.61                # ancho de carácter / tamaño de letra (con holgura)
-W = 1000
+W = 880                  # ancho de los bloques anchos
+CARD = W // 2            # cada tarjeta ocupa medio ancho exacto (dos por fila, sin espacios)
+GAP = 6                  # media separación entre tarjetas, dibujada dentro del SVG
+ADV = 600                # avance de JetBrains Mono (unidades de 1000 por em)
 
 STYLE = (
-    f"text{{{MONO}}}"
-    " .ln{opacity:0;animation:on .35s ease-out forwards}"
+    " .ln{opacity:0;animation:on .4s ease-out forwards}"
     " .tp{transform-box:fill-box;transform-origin:right;animation:tp linear both}"
     " .blink{animation:blink 1.1s steps(2) infinite}"
     " @keyframes on{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"
@@ -89,17 +95,67 @@ STYLE = (
 )
 
 
-def esc(s):
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+# ───────────────────────── TEXTO COMO TRAZOS ─────────────────────────
+class Glyphs:
+    def __init__(self):
+        self.fonts = {False: TTFont(SRC / "fonts/JetBrainsMono-Regular.ttf"),
+                      True: TTFont(SRC / "fonts/JetBrainsMono-Bold.ttf")}
+        self.cache, self.used = {}, {}
+
+    def ref(self, ch, bold):
+        key = (ch, bold)
+        if key not in self.cache:
+            f = self.fonts[bold]
+            name = f.getBestCmap().get(ord(ch))
+            if name is None:
+                raise SystemExit(f"La fuente no tiene el carácter {ch!r} (U+{ord(ch):04X})")
+            gs = f.getGlyphSet()
+            pen = SVGPathPen(gs)
+            gs[name].draw(TransformPen(pen, (1, 0, 0, -1, 0, 0)))
+            self.cache[key] = (f"{'b' if bold else 'r'}{ord(ch):x}", pen.getCommands())
+        gid, d = self.cache[key]
+        self.used[gid] = d
+        return gid
+
+    def take_defs(self):
+        out = "".join(f'<path id="{g}" d="{d}"/>' for g, d in self.used.items() if d)
+        self.used = {}
+        return out
 
 
-def tw(text, fs):
-    return len(text) * fs * CW
+GL = Glyphs()
+
+
+def T(x, y, segs, size=14, color=TXT, bold=False, anchor="start", attrs=""):
+    """Texto. segs: str o lista de (texto, color[, negrita])."""
+    if isinstance(segs, str):
+        segs = [(segs, color, bold)]
+    segs = [(s[0], s[1], s[2] if len(s) > 2 else bold) for s in segs]
+    width = sum(len(s[0]) for s in segs) * ADV * size / 1000
+    if anchor == "end":
+        x -= width
+    elif anchor == "middle":
+        x -= width / 2
+    out, i = [f'<g transform="translate({x:.1f} {y:.1f}) scale({size/1000:.4f})"{attrs}>'], 0
+    for text, col, b in segs:
+        uses = []
+        for ch in text:
+            if ch != " ":
+                uses.append(f'<use xlink:href="#{GL.ref(ch, b)}" x="{i*ADV}"/>')
+            i += 1
+        if uses:
+            out.append(f'<g fill="{col}">{"".join(uses)}</g>')
+    return "".join(out) + "</g>"
+
+
+def tw(text, size):
+    return len(text) * ADV * size / 1000
 
 
 def svg(w, h, body, style="", defs=""):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
-            f'<defs>{defs}</defs><style>{STYLE}{style}</style>{body}</svg>\n')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+            f'<defs>{GL.take_defs()}{defs}</defs><style>{STYLE}{style}</style>{body}</svg>\n')
 
 
 def write(name, content):
@@ -107,243 +163,250 @@ def write(name, content):
     print(f"{name:20s} {len(content.encode()) / 1024:6.1f} KB")
 
 
-def window(w, h, title, right=""):
-    """Ventana idéntica para todos los bloques."""
+# ───────────────────────── PIEZAS ─────────────────────────
+def window(w, h, title, right="", dx=0):
+    """Ventana idéntica para todos los bloques (dx: desplazamiento horizontal)."""
+    return f'<g transform="translate({dx} 0)">{_window(w, h, title, right)}</g>' if dx else _window(w, h, title, right)
+
+
+def _window(w, h, title, right=""):
     b = (f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="10" fill="{BG}" stroke="{LINE}"/>'
-         f'<path d="M.5 10.5a10 10 0 0 1 10-10h{w-21}a10 10 0 0 1 10 10v20H.5z" fill="{BAR}"/>'
-         f'<line x1=".5" y1="30.5" x2="{w-.5}" y2="30.5" stroke="{LINE}"/>')
+         f'<path d="M.5 10.5a10 10 0 0 1 10-10h{w-21}a10 10 0 0 1 10 10v22H.5z" fill="{BAR}"/>'
+         f'<path d="M.5 32.5H{w-.5}" stroke="{LINE}"/>')
     for i in range(3):
-        b += f'<circle cx="{18+i*14}" cy="15.5" r="4" fill="{FAINT}"/>'
-    b += f'<text x="{w/2}" y="20" text-anchor="middle" font-size="11.5" fill="{DIM}">{esc(title)}</text>'
+        b += f'<circle cx="{18+i*15}" cy="16.5" r="4.5" fill="{FAINT}"/>'
+    b += T(w / 2, 21, title, 12.5, DIM, anchor="middle")
     if right:
-        b += f'<text x="{w-16}" y="20" text-anchor="end" font-size="11" fill="{DIM}">{right}</text>'
+        b += T(w - 16, 21, right, 12, MUTED, anchor="end")
     return b
 
 
-def typed(x, y, text, fs, color, delay, cps=0.04, weight=""):
+def typed(x, y, text, size, color, delay, cps=0.04, bold=False):
     """Texto que se escribe letra por letra (un rectángulo lo va destapando)."""
     n = max(len(text), 1)
-    fw = f' font-weight="{weight}"' if weight else ""
-    return (f'<text x="{x:.0f}" y="{y}" font-size="{fs}" fill="{color}"{fw} xml:space="preserve">{esc(text)}</text>'
-            f'<rect class="tp" x="{x-1:.0f}" y="{y-fs}" width="{tw(text, fs)+6:.0f}" height="{fs*1.4:.0f}" fill="{BG}" '
-            f'style="animation-duration:{n*cps:.2f}s;animation-delay:{delay:.2f}s;animation-timing-function:steps({n})"/>'
-            ), n * cps
+    return (T(x, y, text, size, color, bold) +
+            f'<rect class="tp" x="{x-1:.1f}" y="{y-size:.1f}" width="{tw(text, size)+3:.1f}" '
+            f'height="{size*1.35:.1f}" fill="{BG}" style="animation-duration:{n*cps:.2f}s;'
+            f'animation-delay:{delay:.2f}s;animation-timing-function:steps({n})"/>'), n * cps
 
 
 def appear(content, delay):
     return f'<g class="ln" style="animation-delay:{delay:.2f}s">{content}</g>'
 
 
-def prompt(x, y, fs=13):
-    return (f'<text x="{x}" y="{y}" font-size="{fs}" xml:space="preserve">'
-            f'<tspan fill="{ACC}">{HOST}</tspan><tspan fill="{DIM}">:~$ </tspan></text>')
+def prompt(x, y, size=14):
+    return T(x, y, [(HOST, ACC), (":~$ ", DIM)], size)
 
 
-PW = tw(f"{HOST}:~$ ", 13)  # ancho del prompt
+PW = tw(f"{HOST}:~$ ", 14)
+
+
+def cursor(x, y, size=14):
+    return f'<rect x="{x:.1f}" y="{y-size*0.78:.1f}" width="{size*0.6:.1f}" height="{size*0.95:.1f}" fill="{ACC}" class="blink"/>'
 
 
 # ───────────────────────── 1. ENCABEZADO ─────────────────────────
 def hero():
-    H = 300
+    H = 284
     b = [window(W, H, f"{HOST}: ~", "tty1")]
-    b.append(prompt(40, 76))
-    s, d = typed(40 + PW, 76, "./presentar --verbose", 13, TXT, 0.3)
+    b.append(prompt(32, 74))
+    s, d = typed(32 + PW, 74, "./presentar --verbose", 14, TXT, 0.3)
     b.append(s)
     t = 0.3 + d + 0.2
-    b.append(appear(f'<text x="38" y="146" font-size="52" font-weight="700" fill="{TXT}" letter-spacing="-1">'
-                    f'{esc(NAME)}<tspan fill="{ACC}">_</tspan></text>', t))
+    b.append(appear(T(30, 144, [(NAME, TXT, True), ("_", ACC, True)], 46), t))
     t += 0.3
-    s, d = typed(40, 186, TAGLINE, 16, ACC, t, cps=0.035)
+    s, d = typed(32, 182, TAGLINE, 16, ACC, t, cps=0.035)
     b.append(s)
     t += d
-    b.append(appear(f'<text x="40" y="222" font-size="13" fill="{DIM}">'
-                    f'Construyo software y después intento romperlo,</text>'
-                    f'<text x="40" y="242" font-size="13" fill="{DIM}">'
-                    f'para que nadie más pueda hacerlo.</text>', t + 0.1))
-    b.append(appear(f'<text x="40" y="270" font-size="12" fill="{FAINT}">'
-                    f'// hacking ético · siempre con autorización</text>', t + 0.3))
+    b.append(appear(T(32, 220, "Construyo software y después intento", 14, DIM) +
+                    T(32, 242, "romperlo, para que nadie más pueda.", 14, DIM), t + 0.1))
+    b.append(appear(T(32, 268, "// hacking ético · siempre con autorización", 12.5, MUTED), t + 0.3))
 
-    # bloque tipo neofetch
-    x0 = 640
-    b.append(f'<line x1="{x0-36}" y1="56" x2="{x0-36}" y2="{H-26}" stroke="{LINE}"/>')
-    b.append(appear(f'<text x="{x0}" y="78" font-size="13" fill="{ACC}">oscar<tspan fill="{DIM}">@</tspan>kali</text>'
-                    f'<text x="{x0}" y="94" font-size="13" fill="{FAINT}">──────────</text>', 0.2))
+    x0 = 540
+    b.append(f'<path d="M{x0-30}.5 58V{H-24}" stroke="{LINE}"/>')
+    b.append(appear(T(x0, 74, [("oscar", ACC), ("@", MUTED), ("kali", ACC)], 14) +
+                    f'<path d="M{x0} 88.5H{x0+tw("oscar@kali", 14):.0f}" stroke="{FAINT}"/>', 0.2))
     for i, (k, v) in enumerate(INFO):
-        y = 120 + i * 24
-        dot = f'<tspan fill="{ACC}">● </tspan>' if k == "estado" else ""
-        b.append(appear(f'<text x="{x0}" y="{y}" font-size="13" fill="{DIM}" xml:space="preserve">'
-                        f'{k:<8}<tspan fill="{TXT}">{dot}{esc(v)}</tspan></text>', 0.3 + i * 0.08))
+        segs = [(f"{k:<8}", MUTED)]
+        if k == "estado":
+            segs.append(("● ", ACC))
+        segs.append((v, TXT))
+        b.append(appear(T(x0, 118 + i * 25, segs, 14), 0.3 + i * 0.08))
     write("hero.svg", svg(W, H, "".join(b)))
 
 
 # ───────────────────────── 2. RECONOCIMIENTO (nmap) ─────────────────────────
 def terminal():
-    lh, y0 = 21, 62
-    lines = [("cmd", "sudo nmap -sV --open oscar.local"),
-             ("out", f'<tspan fill="{DIM}">Nmap scan report for oscar.local (127.0.0.1) · host is up</tspan>'),
-             ("gap", ""),
-             ("out", f'<tspan fill="{FAINT}">{"PORT":<11}{"STATE":<8}{"SERVICE":<12}VERSION</tspan>')]
-    for port, state, svc, ver in PORTS:
-        lines.append(("out", f'<tspan fill="{ACC}">{port:<11}</tspan><tspan fill="{DIM}">{state:<8}</tspan>'
-                             f'<tspan fill="{TXT}">{svc:<12}</tspan><tspan fill="{DIM}">{esc(ver)}</tspan>'))
-    lines += [("gap", ""),
-              ("out", f'<tspan fill="{DIM}">Nmap done: 1 host up · </tspan><tspan fill="{ACC}">0 secretos expuestos</tspan>'),
-              ("end", "")]
-    H = y0 + len(lines) * lh + 6
+    lh, y0 = 23, 66
+    rows = [("cmd", "sudo nmap -sV --open oscar.local"),
+            ("out", [("Nmap scan report for oscar.local (127.0.0.1) · host is up", MUTED)]),
+            ("gap", None),
+            ("out", [(f'{"PORT":<11}{"STATE":<7}{"SERVICE":<12}VERSION', MUTED)])]
+    for port, svc, ver in PORTS:
+        rows.append(("out", [(f"{port:<11}", ACC), (f'{"open":<7}', MUTED), (f"{svc:<12}", TXT), (ver, DIM)]))
+    rows += [("gap", None),
+             ("out", [("Nmap done: 1 host up · ", MUTED), ("0 secretos expuestos", ACC)]),
+             ("end", None)]
+    H = y0 + (len(rows) - 1) * lh + 22
     b = [window(W, H, "01 · reconocimiento", "nmap")]
     t = 0.3
-    for i, (k, c) in enumerate(lines):
+    for i, (k, c) in enumerate(rows):
         y = y0 + i * lh
         if k == "cmd":
             b.append(prompt(24, y))
-            s, d = typed(24 + PW, y, c, 13, TXT, t)
+            s, d = typed(24 + PW, y, c, 14, TXT, t)
             b.append(s)
             t += d + 0.3
         elif k == "out":
-            b.append(appear(f'<text x="24" y="{y}" font-size="13" xml:space="preserve">{c}</text>', t))
+            b.append(appear(T(24, y, c, 14), t))
             t += 0.08
         elif k == "end":
-            b.append(appear(prompt(24, y) + f'<rect x="{24+PW:.0f}" y="{y-11}" width="8" height="14" fill="{ACC}" class="blink"/>', t + 0.2))
+            b.append(appear(prompt(24, y) + cursor(24 + PW, y), t + 0.2))
     write("terminal.svg", svg(W, H, "".join(b)))
 
 
-# ───────────────────────── 3. HABILIDADES (radar + barras) ─────────────────────────
+# ───────────────────────── 3. HABILIDADES ─────────────────────────
 def pt(r, deg):
     return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
 
 
 def skills():
-    H = 410
+    H = 448
     b = [window(W, H, "02 · habilidades", "sysmon")]
-    cx, cy, R, T = 215, 222, 128, 6.0
+    cx, cy, R, T_ = 190, 205, 108, 6.0
     n = len(SKILLS)
     g = []
     for k in (1, .75, .5, .25):
         poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(R*k, -90 + j*360/n) for j in range(n)))
-        g.append(f'<polygon points="{poly}" fill="none" stroke="{LINE if k < 1 else FAINT}"/>')
+        g.append(f'<polygon points="{poly}" fill="none" stroke="{FAINT if k == 1 else LINE}"/>')
     for j in range(n):
         x, y = pt(R, -90 + j*360/n)
         g.append(f'<line x1="0" y1="0" x2="{x:.1f}" y2="{y:.1f}" stroke="{LINE}"/>')
-    # polígono de nivel
-    pts = [pt(R*lvl/100, -90 + j*360/n) for j, (_, lvl, _) in enumerate(SKILLS)]
+    sweep = "".join(f'<path d="M0 0L{R} 0A{R} {R} 0 0 0 {pt(R, -(k+1)*3)[0]:.1f} {pt(R, -(k+1)*3)[1]:.1f}Z" '
+                    f'fill="{ACC}" opacity="{0.09*(1-k/12):.3f}" transform="rotate({-k*3})"/>' for k in range(12))
+    g.append(f'<g class="sweep">{sweep}</g>')
+    pts = [pt(R*lvl/100, -90 + j*360/n) for j, (_, lvl) in enumerate(SKILLS)]
     poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     g.append(f'<polygon class="shape" points="{poly}" fill="{ACC}" fill-opacity=".12" stroke="{ACC}" stroke-width="1.5"/>')
-    for j, ((x, y), (lab, _, _)) in enumerate(zip(pts, SKILLS)):
+    for j, ((x, y), (lab, _)) in enumerate(zip(pts, SKILLS)):
         g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{ACC}"/>')
-        lx, ly = pt(R + 14, -90 + j*360/n)
+        lx, ly = pt(R + 12, -90 + j*360/n)
         anc = "middle" if abs(lx) < 5 else ("start" if lx > 0 else "end")
-        g.append(f'<text x="{lx:.1f}" y="{ly+4:.1f}" text-anchor="{anc}" font-size="11" '
-                 f'fill="{ACC if j == 0 else DIM}">{esc(lab)}</text>')
-    # barrido
-    sweep = "".join(f'<path d="M0 0L{R} 0A{R} {R} 0 0 0 {pt(R, -(k+1)*3)[0]:.1f} {pt(R, -(k+1)*3)[1]:.1f}Z" '
-                    f'fill="{ACC}" opacity="{0.10*(1-k/12):.3f}" transform="rotate({-k*3})"/>' for k in range(12))
-    g.append(f'<g clip-path="url(#rc)"><g class="sweep">{sweep}</g></g>')
+        ly += 4 + (-4 if ly < -R*0.9 else 8 if ly > R*0.9 else 0)
+        g.append(T(lx, ly, lab, 12.5, ACC if j == 0 else DIM, anchor=anc))
     b.append(f'<g transform="translate({cx} {cy})">{"".join(g)}</g>')
 
     # barras
-    x0, bw = 440, 190
-    b.append(f'<text x="{x0}" y="64" font-size="11.5" fill="{FAINT}" xml:space="preserve">'
-             f'{"ÁREA":<16}{"NIVEL":<28}RESPALDO</text>')
-    bx = x0 + tw(" " * 16, 11.5)
-    for i, (lab, lvl, why) in enumerate(SKILLS):
-        y = 94 + i * 28
-        b.append(f'<text x="{x0}" y="{y}" font-size="12.5" fill="{TXT}">{esc(lab)}</text>'
-                 f'<rect x="{bx:.0f}" y="{y-6}" width="{bw}" height="4" rx="2" fill="{TRACK}"/>'
-                 f'<rect class="bar" style="animation-delay:{0.2+i*0.07:.2f}s" x="{bx:.0f}" y="{y-6}" '
-                 f'width="{bw*lvl/100:.0f}" height="4" rx="2" fill="{ACC}"/>'
-                 f'<text x="{bx+bw+12:.0f}" y="{y}" font-size="12" fill="{TXT}">{lvl}</text>'
-                 f'<text x="{bx+bw+44:.0f}" y="{y}" font-size="11" fill="{DIM}">{esc(why)}</text>')
+    x0, bx, bw = 410, 545, 230
+    b.append(T(x0, 68, "ÁREA", 12, MUTED) + T(bx, 68, "NIVEL", 12, MUTED))
+    for i, (lab, lvl) in enumerate(SKILLS):
+        y = 102 + i * 29
+        b.append(T(x0, y, lab, 14, ACC if i == 0 else TXT) +
+                 f'<rect x="{bx}" y="{y-7}" width="{bw}" height="5" rx="2.5" fill="{TRACK}"/>'
+                 f'<rect class="bar" style="animation-delay:{0.2+i*0.07:.2f}s" x="{bx}" y="{y-7}" '
+                 f'width="{bw*lvl/100:.0f}" height="5" rx="2.5" fill="{ACC}"/>' +
+                 T(W - 24, y, f"{lvl}%", 14, DIM, anchor="end"))
 
-    # reparto real de lenguajes, en tonos del acento
-    uy = 94 + n * 28 + 16
-    full = W - x0 - 24
-    b.append(f'<line x1="{x0}" y1="{uy-18}" x2="{W-24}" y2="{uy-18}" stroke="{LINE}"/>')
-    b.append(f'<text x="{x0}" y="{uy}" font-size="11.5" fill="{FAINT}">CÓDIGO REAL EN 29 REPOS</text>')
+    # reparto real de lenguajes (tonos del mismo verde)
+    uy = 372
+    b.append(f'<path d="M24 {uy-22}.5H{W-24}" stroke="{LINE}"/>')
+    b.append(T(24, uy, "CÓDIGO REAL EN 29 REPOS", 12, MUTED))
+    full = W - 48
     tot = sum(p for _, p in USAGE)
-    ops = [1, .75, .55, .4, .3, .22, .15]
-    x, segs = float(x0), []
-    for (lab, p), o in zip(USAGE, ops):
+    ops = [1, .78, .6, .46, .34, .25, .17]
+    x, segs = 24.0, []
+    for (_, p), o in zip(USAGE, ops):
         w = full * p / tot
-        segs.append(f'<rect x="{x:.1f}" y="{uy+12}" width="{max(w-2, 1):.1f}" height="6" rx="1.5" fill="{ACC}" fill-opacity="{o}"/>')
+        segs.append(f'<rect x="{x:.1f}" y="{uy+14}" width="{max(w-3, 1.5):.1f}" height="6" rx="2" fill="{ACC}" fill-opacity="{o}"/>')
         x += w
     b.append(f'<g class="grow">{"".join(segs)}</g>')
-    lx, ly = x0, uy + 42
-    for (lab, p), o in zip(USAGE, ops):
-        t = f"{lab} {p}%"
-        wdt = tw(t, 11) + 24
-        if lx + wdt > W - 24:
-            lx, ly = x0, ly + 20
-        b.append(f'<rect x="{lx}" y="{ly-8}" width="8" height="8" rx="1.5" fill="{ACC}" fill-opacity="{o}"/>'
-                 f'<text x="{lx+13}" y="{ly}" font-size="11" fill="{TXT}">{lab} <tspan fill="{DIM}">{p}%</tspan></text>')
-        lx += wdt
-    defs = f'<clipPath id="rc"><circle r="{R}"/></clipPath>'
-    style = (f" .sweep{{animation:spin {T}s linear infinite}} @keyframes spin{{to{{transform:rotate(360deg)}}}}"
-             " .shape{transform-box:fill-box;transform-origin:center;animation:pop 1s cubic-bezier(.2,.8,.2,1) both .2s}"
+    items = [(f"{lab} ", f"{p}%", o) for (lab, p), o in zip(USAGE, ops)]
+    widths = [tw(a + c, 12.5) + 16 for a, c, _ in items]
+    gap = (full - sum(widths)) / (len(items) - 1)
+    rows = 1 if gap >= 12 else 2
+    lx, ly = 24.0, uy + 50
+    per = len(items) if rows == 1 else 4
+    for k, ((a, c, o), wd) in enumerate(zip(items, widths)):
+        if k == per:
+            lx, ly = 24.0, ly + 24
+        b.append(f'<rect x="{lx:.1f}" y="{ly-9}" width="9" height="9" rx="2" fill="{ACC}" fill-opacity="{o}"/>'
+                 + T(lx + 16, ly, [(a, TXT), (c, MUTED)], 12.5))
+        lx += wd + (gap if rows == 1 else 40)
+    style = (f" .sweep{{animation:spin {T_}s linear infinite}} @keyframes spin{{to{{transform:rotate(360deg)}}}}"
+             " .shape{transform-box:fill-box;transform-origin:center;animation:pop 1s cubic-bezier(.2,.8,.2,1) .2s both}"
              " @keyframes pop{from{transform:scale(0);opacity:0}}"
              " .bar,.grow{transform-box:fill-box;transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}"
              " .grow{animation-delay:.8s} @keyframes grow{from{transform:scaleX(0)}}")
-    write("skills.svg", svg(W, H, "".join(b), style, defs))
+    write("skills.svg", svg(W, H, "".join(b), style))
 
 
 # ───────────────────────── 4. PROYECTOS ─────────────────────────
+def card_box(i):
+    """Tarjeta izquierda (i par) o derecha: devuelve (desplazamiento, ancho interior)."""
+    return (0 if i % 2 == 0 else GAP), CARD - GAP
+
+
 def project_card(i, repo, desc, lang):
-    w, H = 490, 140
-    b = [window(w, H, f"~/proyectos/0{i+1}"),
-         f'<text x="22" y="70" font-size="{16 if len(repo) > 24 else 17}" font-weight="700" fill="{TXT}">{esc(repo)}</text>',
-         f'<text x="22" y="94" font-size="12" fill="{DIM}">{esc(desc)}</text>',
-         f'<circle cx="26" cy="118" r="4" fill="{ACC}"/>',
-         f'<text x="36" y="122" font-size="11.5" fill="{DIM}">{lang}</text>',
-         f'<text x="{w-22}" y="122" text-anchor="end" font-size="11.5" fill="{ACC}">ver repo →</text>']
-    write(f"project-{i+1}.svg", svg(w, H, "".join(b)))
+    H = 140
+    dx, w = card_box(i)
+    b = [window(w, H, f"~/proyectos/0{i+1}", dx=dx),
+         f'<g transform="translate({dx} 0)">',
+         T(22, 74, repo, 16 if len(repo) < 25 else 15, TXT, True),
+         T(22, 99, desc, 13, DIM),
+         f'<circle cx="26.5" cy="120.5" r="4" fill="{ACC}"/>',
+         T(37, 125, lang, 12.5, MUTED),
+         T(w - 22, 125, "ver repo →", 12.5, ACC, anchor="end"), "</g>"]
+    write(f"project-{i+1}.svg", svg(CARD, H, "".join(b)))
 
 
 # ───────────────────────── 5. MISIÓN ─────────────────────────
 def mission():
-    lh = 25
-    H = 62 + len(MISSION) * lh + 26
+    lh = 27
+    H = 68 + len(MISSION) * lh + 24
     b = [window(W, H, "03 · misión", "ops")]
-    b.append(prompt(24, 62))
-    s, d = typed(24 + PW, 62, "cat mision.log", 13, TXT, 0.3)
+    b.append(prompt(24, 68))
+    s, d = typed(24 + PW, 68, "cat mision.log", 14, TXT, 0.3)
     b.append(s)
     t = 0.3 + d + 0.2
-    sty = {"+": (ACC, TXT, "hecho"), "*": (TXT, TXT, "en curso"), "-": (FAINT, DIM, "pendiente")}
+    sty = {"+": (ACC, TXT, "hecho"), "*": (TXT, TXT, "en curso"), "-": (MUTED, MUTED, "pendiente")}
     for i, (k, txt) in enumerate(MISSION):
-        y = 62 + (i + 1) * lh
+        y = 68 + (i + 1) * lh
         mc, tc, lab = sty[k]
-        b.append(appear(f'<text x="24" y="{y}" font-size="13" fill="{tc}" xml:space="preserve">'
-                        f'<tspan fill="{mc}">[{k}]</tspan> {esc(txt)}</text>'
-                        f'<text x="{W-24}" y="{y}" text-anchor="end" font-size="11" fill="{DIM}">{lab}</text>', t))
+        b.append(appear(T(24, y, [(f"[{k}] ", mc), (txt, tc)], 14) +
+                        T(W - 24, y, lab, 12.5, ACC if k == "+" else MUTED, anchor="end"), t))
         t += 0.15
     write("mission.svg", svg(W, H, "".join(b)))
 
 
 # ───────────────────────── 6. CONTACTO ─────────────────────────
-def contact_card(fname, title, text, cmd, action):
-    w, H = 490, 120
-    b = [window(w, H, title),
-         f'<text x="22" y="66" font-size="{15.5 if len(text) > 26 else 17}" font-weight="700" fill="{TXT}">{esc(text)}</text>',
-         f'<text x="22" y="96" font-size="11.5" fill="{DIM}" xml:space="preserve"><tspan fill="{ACC}">$</tspan> {esc(cmd)}</text>',
-         f'<text x="{w-22}" y="96" text-anchor="end" font-size="11.5" fill="{ACC}">{action} →</text>']
-    write(f"{fname}.svg", svg(w, H, "".join(b)))
+def contact_card(i, fname, title, text, cmd, action):
+    H = 124
+    dx, w = card_box(i)
+    b = [window(w, H, title, dx=dx), f'<g transform="translate({dx} 0)">',
+         T(22, 74, text, 16 if len(text) < 25 else 15, TXT, True),
+         T(22, 104, [("$ ", ACC), (cmd, MUTED)], 12.5),
+         T(w - 22, 104, f"{action} →", 12.5, ACC, anchor="end"), "</g>"]
+    write(f"{fname}.svg", svg(CARD, H, "".join(b)))
 
 
 def footer():
-    H = 44
-    s, d = typed(24 + PW, 27, "exit", 13, TXT, 0.4)
+    H = 50
+    s, d = typed(24 + PW, 30, "exit", 14, TXT, 0.4)
     b = [f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="10" fill="{BG}" stroke="{LINE}"/>',
-         prompt(24, 27), s,
-         appear(f'<text x="{W-24}" y="27" text-anchor="end" font-size="12" fill="{DIM}">'
-                f'conexión cerrada · <tspan fill="{ACC}">hack the planet, con permiso</tspan></text>', 0.4 + d + 0.2)]
+         prompt(24, 30), s,
+         appear(T(W - 24, 30, [("conexión cerrada · ", MUTED), ("hack the planet, con permiso", ACC)], 13,
+                  anchor="end"), 0.4 + d + 0.2)]
     write("footer.svg", svg(W, H, "".join(b)))
 
 
 # ───────────────────────── README ─────────────────────────
 def readme():
-    cards = "\n".join(
-        f'  <a href="https://github.com/{USER}/{r}"><img src="project-{i+1}.svg" width="49%" alt="{r}: {d}" /></a>'
-        for i, (r, d, _) in enumerate(PROJECTS))
+    links = [f'<a href="https://github.com/{USER}/{r}"><img src="project-{i+1}.svg" width="50%" alt="{r}: {d}" /></a>'
+             for i, (r, d, _) in enumerate(PROJECTS)]
+    # Sin espacios entre las dos imágenes: 50% + 50% llenan el ancho exacto.
+    cards = "\n\n".join(f'<p align="center">{a}{b}</p>' for a, b in zip(links[::2], links[1::2]))
     b64 = base64.b64encode(SECRET.encode()).decode()
-    ports = ", ".join(f"{s}: {v}" for _, _, s, v in PORTS)
+    ports = ", ".join(f"{s}: {v}" for _, s, v in PORTS)
     md = f"""<!--
   ¿Leyendo el código fuente? Buen instinto.
   {b64}
@@ -352,18 +415,13 @@ def readme():
 
 <p align="center"><img src="terminal.svg" width="100%" alt="Áreas — {ports}" /></p>
 
-<p align="center"><img src="skills.svg" width="100%" alt="Habilidades: {', '.join(f'{s} {v}%' for s, v, _ in SKILLS)}" /></p>
+<p align="center"><img src="skills.svg" width="100%" alt="Habilidades: {', '.join(f'{s} {v}%' for s, v in SKILLS)}" /></p>
 
-<p align="center">
 {cards}
-</p>
 
 <p align="center"><img src="mission.svg" width="100%" alt="Misión en ciberseguridad" /></p>
 
-<p align="center">
-  <a href="https://{WEB}/"><img src="contact-web.svg" width="49%" alt="{WEB}" /></a>
-  <a href="mailto:{MAIL}"><img src="contact-mail.svg" width="49%" alt="{MAIL}" /></a>
-</p>
+<p align="center"><a href="https://{WEB}/"><img src="contact-web.svg" width="50%" alt="{WEB}" /></a><a href="mailto:{MAIL}"><img src="contact-mail.svg" width="50%" alt="{MAIL}" /></a></p>
 
 <p align="center"><img src="footer.svg" width="100%" alt="exit" /></p>
 
@@ -393,7 +451,7 @@ if __name__ == "__main__":
     for i, p in enumerate(PROJECTS):
         project_card(i, *p)
     mission()
-    contact_card("contact-web", "~/contacto/web", WEB, f"curl -sL {WEB}", "visitar")
-    contact_card("contact-mail", "~/contacto/correo", MAIL, 'mail -s "hola" oscar', "escribir")
+    contact_card(0, "contact-web", "~/contacto/web", WEB, f"curl -sL {WEB}", "visitar")
+    contact_card(1, "contact-mail", "~/contacto/correo", MAIL, 'mail -s "hola" oscar', "escribir")
     footer()
     readme()
