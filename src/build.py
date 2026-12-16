@@ -53,9 +53,10 @@ PORTS = [
 
 SKILLS = [("Seguridad", 85), ("Frontend", 85), ("Mobile", 80), ("Backend", 75),
           ("Bases de datos", 75), ("IA / Agentes", 70), ("DevOps", 70), ("IoT", 55)]
-# % real del código en los 29 repos (GitHub, sin código generado; 12/2026)
-USAGE = [("TypeScript", 33.6), ("Dart", 23.9), ("JavaScript", 18.2), ("HTML", 11.9),
-         ("Python", 4.9), ("CSS", 4.6), ("Kotlin", 1.6)]
+# % real del código en los 29 repos (API de GitHub, 12/2026). Sin contar este repo ni el código
+# que Flutter genera solo (C/C++/CMake/Swift/Obj-C de windows/linux/ios); C/C++ es el firmware ESP32.
+USAGE = [("TypeScript", 31.6), ("Dart", 23.1), ("JavaScript", 20.5), ("HTML", 11.7), ("CSS", 5.5),
+         ("Python", 4.6), ("Kotlin", 1.4), ("C / C++", 1.0), ("Shell", 0.3), ("SQL", 0.3)]
 
 PROJECTS = [
     ("Oil-Industry-Control-System", "Monitoreo y control industrial", "TypeScript"),
@@ -271,7 +272,7 @@ def pt(r, deg):
 
 
 def skills():
-    H = 508
+    H = 535
     b = [window(W, H, "02 · habilidades", "sysmon")]
     cx, cy, R, T_ = 190, 205, 108, 6.0
     n = len(SKILLS)
@@ -321,7 +322,7 @@ def skills():
         b.append(T(x, y, lab, 14, TXT) +
                  f'<rect x="{lb:.1f}" y="{y-7}" width="{lw:.1f}" height="5" rx="2.5" fill="{TRACK}"/>'
                  f'<rect class="bar" style="animation-delay:{0.9+k*0.07:.2f}s" x="{lb:.1f}" y="{y-7}" '
-                 f'width="{lw*p/top:.1f}" height="5" rx="2.5" fill="{ACC}"/>' +
+                 f'width="{max(lw*p/top, 5):.1f}" height="5" rx="2.5" fill="{ACC}"/>' +
                  T(x + colw, y, f"{p}%", 14, DIM, anchor="end"))
     style = (f" .sweep{{animation:spin {T_}s linear infinite}} @keyframes spin{{to{{transform:rotate(360deg)}}}}"
              " .shape{transform-box:fill-box;transform-origin:center;animation:pop 1s cubic-bezier(.2,.8,.2,1) .2s both}"
