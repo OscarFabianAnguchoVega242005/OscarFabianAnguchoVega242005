@@ -8,9 +8,9 @@
 
 <p align="center"><img src="skills.svg?v=3ed8e622" width="100%" alt="Habilidades: Seguridad 85%, Frontend 85%, Mobile 80%, Backend 75%, Bases de datos 75%, IA / Agentes 70%, DevOps 70%, IoT 55%" /></p>
 
-<p align="center"><a href="https://github.com/OscarFabianAnguchoVega242005/Oil-Industry-Control-System"><img src="project-1.svg?v=49666a81" width="50%" alt="Oil-Industry-Control-System: Monitoreo y control industrial" /></a><a href="https://github.com/OscarFabianAnguchoVega242005/Agente-AI-Frontend"><img src="project-2.svg?v=f4f56414" width="50%" alt="Agente-AI-Frontend: Interfaz web para un agente de IA" /></a></p>
+<p align="center"><a href="https://github.com/OscarFabianAnguchoVega242005/Mi-Portafolio"><img src="project-1.svg?v=01d6d2fa" width="50%" alt="Mi-Portafolio: Mi portafolio web personal · React + Vite" /></a><a href="https://github.com/OscarFabianAnguchoVega242005/Agente-AI-Frontend"><img src="project-2.svg?v=f4f56414" width="50%" alt="Agente-AI-Frontend: Interfaz web para un agente de IA" /></a></p>
 
-<p align="center"><a href="https://github.com/OscarFabianAnguchoVega242005/Nexo-AI-apks"><img src="project-3.svg?v=d0b7010b" width="50%" alt="Nexo-AI-apks: Descargas de la app Nexo AI (Android)" /></a><a href="https://github.com/OscarFabianAnguchoVega242005/Aura-Music-Player"><img src="project-4.svg?v=761d11cc" width="50%" alt="Aura-Music-Player: Reproductor de música local" /></a></p>
+<p align="center"><a href="https://github.com/OscarFabianAnguchoVega242005/Nexo-AI-apks"><img src="project-3.svg?v=d0b7010b" width="50%" alt="Nexo-AI-apks: Descargas de la app Nexo AI (Android)" /></a><a href="https://github.com/OscarFabianAnguchoVega242005/mis-aplicaciones-apk"><img src="project-4.svg?v=50cb6841" width="50%" alt="mis-aplicaciones-apk: APKs: Lector QR Pro, Gestor Dinero, Rápido Cobro" /></a></p>
 
 <p align="center"><img src="mission.svg?v=e85516e0" width="100%" alt="Misión en ciberseguridad" /></p>
 

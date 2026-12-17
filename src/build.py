@@ -59,10 +59,10 @@ USAGE = [("TypeScript", 31.6), ("Dart", 23.1), ("JavaScript", 20.5), ("HTML", 11
          ("Python", 4.6), ("Kotlin", 1.4), ("C / C++", 1.0), ("Shell", 0.3), ("SQL", 0.3)]
 
 PROJECTS = [
-    ("Oil-Industry-Control-System", "Monitoreo y control industrial", "TypeScript"),
+    ("Mi-Portafolio", "Mi portafolio web personal · React + Vite", "TypeScript"),
     ("Agente-AI-Frontend", "Interfaz web para un agente de IA", "TypeScript"),
     ("Nexo-AI-apks", "Descargas de la app Nexo AI (Android)", "HTML"),
-    ("Aura-Music-Player", "Reproductor de música local", "HTML"),
+    ("mis-aplicaciones-apk", "APKs: Lector QR Pro, Gestor Dinero, Rápido Cobro", "Flutter · APK"),
 ]
 
 # + hecho · * en curso · - pendiente
