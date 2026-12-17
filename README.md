@@ -6,7 +6,7 @@
 
 <p align="center"><img src="terminal.svg?v=77e63fcb" width="100%" alt="Áreas — devops: VPS · Cloudflare · Vercel · Render · Actions, frontend: React · TypeScript · Tailwind · Vite, iot: ESP32 · C/C++ · PlatformIO, backend: Node.js · Express · Python, databases: PostgreSQL · MySQL · Supabase · Firebase, mobile: Flutter · Dart · Kotlin, hardening: Helmet · CSP · JWT · CORS · rate-limit, ai-agents: Gemini · MCP · voz" /></p>
 
-<p align="center"><img src="skills.svg?v=3ed8e622" width="100%" alt="Habilidades: Seguridad 85%, Frontend 85%, Mobile 80%, Backend 75%, Bases de datos 75%, IA / Agentes 70%, DevOps 70%, IoT 55%" /></p>
+<p align="center"><img src="skills.svg?v=768a755b" width="100%" alt="Habilidades: Seguridad 85%, Frontend 85%, Mobile 80%, Backend 75%, Bases de datos 75%, IA / Agentes 70%, DevOps 70%, IoT 55%" /></p>
 
 <p align="center"><a href="https://github.com/OscarFabianAnguchoVega242005/Mi-Portafolio"><img src="project-1.svg?v=01d6d2fa" width="50%" alt="Mi-Portafolio: Mi portafolio web personal · React + Vite" /></a><a href="https://github.com/OscarFabianAnguchoVega242005/Agente-AI-Frontend"><img src="project-2.svg?v=f4f56414" width="50%" alt="Agente-AI-Frontend: Interfaz web para un agente de IA" /></a></p>
 

@@ -56,7 +56,8 @@ SKILLS = [("Seguridad", 85), ("Frontend", 85), ("Mobile", 80), ("Backend", 75),
 # % real del código en los 29 repos (API de GitHub, 12/2026). Sin contar este repo ni el código
 # que Flutter genera solo (C/C++/CMake/Swift/Obj-C de windows/linux/ios); C/C++ es el firmware ESP32.
 USAGE = [("TypeScript", 31.6), ("Dart", 23.1), ("JavaScript", 20.5), ("HTML", 11.7), ("CSS", 5.5),
-         ("Python", 4.6), ("Kotlin", 1.4), ("C / C++", 1.0), ("Shell", 0.3), ("SQL", 0.3)]
+         ("Python", 4.6), ("Kotlin", 1.4), ("C / C++", 1.0), ("Shell", 0.3)]
+# SQL no se cuenta: nunca se sube a GitHub por seguridad (se aclara en la tarjeta).
 
 PROJECTS = [
     ("Mi-Portafolio", "Mi portafolio web personal · React + Vite", "TypeScript"),
@@ -312,6 +313,7 @@ def skills():
     uy = 372
     b.append(f'<path d="M24 {uy-22}.5H{W-24}" stroke="{LINE}"/>')
     b.append(T(24, uy, "CÓDIGO REAL EN 29 REPOS", 12, MUTED))
+    b.append(T(W - 24, uy, "* SQL no se publica en GitHub, por seguridad", 12, MUTED, anchor="end"))
     top = max(p for _, p in USAGE)
     per_col = math.ceil(len(USAGE) / 2)
     colw, sep = (W - 48 - 48) / 2, 48
